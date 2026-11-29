@@ -49,6 +49,7 @@ export const stars = {
         for (let i = 0; i < STAR_COUNT; i++) fragment.appendChild(createStar({ mini: false }));
         for (let i = 0; i < MINI_STAR_COUNT; i++) fragment.appendChild(createStar({ mini: true }));
         layer.appendChild(fragment);
+        if (document.body.classList.contains("reduce-motion")) return () => {};
 
         const intervalId = setInterval(() => {
             if (Math.random() < SHOOTING_STAR_CHANCE) launchShootingStar(layer);

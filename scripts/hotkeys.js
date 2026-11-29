@@ -13,6 +13,7 @@ import { toggleSettingsSidebar } from "./sidebar/sidebar.js";
 const TEXT_ENTRY_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
 function shouldIgnore(event) {
+    if (document.body.classList.contains("layout-editing")) return true;
     if (event.defaultPrevented || event.repeat || isDialogOpen()) return true;
     if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return true;
     const target = event.target;

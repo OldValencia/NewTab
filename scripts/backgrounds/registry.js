@@ -31,7 +31,7 @@ export const EFFECTS = [
 ];
 
 /** Background modes that show a picture instead of an effect. */
-export const IMAGE_MODES = ["customImage", "onlinePhoto", "photoOfTheDay"];
+export const IMAGE_MODES = ["customImage", "onlinePhoto", "photoOfTheDay", "gallery"];
 
 export function getEffect(mode) {
     return EFFECTS.find(effect => effect.id === mode) ?? null;

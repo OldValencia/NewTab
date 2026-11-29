@@ -2,6 +2,8 @@
  * The settings sidebar (right side): opening/closing and collapsible sections.
  * Section open/closed state is per device, kept in localStorage as "section_<name>" (same keys as 1.0.x).
  */
+import { bindControl } from "./controls.js";
+
 const sidebar = document.getElementById("sidebar");
 const menuButton = document.getElementById("menu-toggle");
 
@@ -42,4 +44,9 @@ function initSections() {
 export function initSidebar() {
     menuButton.addEventListener("click", () => toggleSettingsSidebar());
     initSections();
+    bindControl(document.getElementById("reduce-motion"), {
+        get: settings => settings.reduceMotion,
+        set: (settings, value) => { settings.reduceMotion = value; },
+        defaultValue: false
+    });
 }

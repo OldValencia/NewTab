@@ -30,6 +30,9 @@ let bookmarksById = new Map();
 let folderPathById = new Map();
 // Folder id → number of bookmarks inside it (all levels), counted once per tree load.
 let bookmarkCountById = new Map();
+let treeDirty = true;
+let treeRendered = false;
+let treeLoad = null;
 const openFolderIds = loadOpenFolders();
 
 function loadOpenFolders() {
@@ -355,6 +358,7 @@ function renderPinned() {
 function renderAll() {
     renderPinned();
     renderTree();
+    treeRendered = true;
 }
 
 function collapseAllFolders() {
@@ -375,14 +379,36 @@ async function forgetDeletedPins() {
 
 async function reloadBookmarks() {
     await loadBookmarkTree();
+    treeRendered = false;
+    if (treeDirty) return;
     await forgetDeletedPins();
-    renderAll();
+    if (sidebar.classList.contains("open")) renderAll();
+}
+
+function refreshTreeIfOpen() {
+    if (!sidebar.classList.contains("open") || !treeDirty || treeLoad) return treeLoad;
+    treeDirty = false;
+    treeContainer.setAttribute("aria-busy", "true");
+    treeLoad = reloadBookmarks().then(() => {
+        treeLoad = null;
+        treeContainer.removeAttribute("aria-busy");
+        return refreshTreeIfOpen();
+    }, error => {
+        treeLoad = null;
+        treeDirty = true;
+        treeContainer.removeAttribute("aria-busy");
+        console.warn("Could not load bookmarks:", error);
+    });
+    return treeLoad;
 }
 
 export function toggleBookmarksSidebar(forceOpen) {
     const isOpen = sidebar.classList.toggle("open", forceOpen);
     document.body.classList.toggle("bookmarks-open", isOpen);
-    if (isOpen) searchInput.focus();
+    if (!isOpen) return;
+    searchInput.focus();
+    if (!treeDirty && !treeLoad && !treeRendered) renderAll();
+    refreshTreeIfOpen();
 }
 
 function applyEnabledState() {
@@ -391,9 +417,7 @@ function applyEnabledState() {
     toggleBookmarksSidebar(enabled && openByDefault);
 }
 
-export async function initBookmarks() {
-    applyEnabledState();
-
+export function initBookmarks() {
     bindControl(showEmptyFoldersCheckbox, {
         get: settings => settings.bookmarks.showEmptyFolders,
         set: (settings, value) => { settings.bookmarks.showEmptyFolders = value; }
@@ -419,14 +443,22 @@ export async function initBookmarks() {
         settings.bookmarks.showEmptyFolders,
         settings.bookmarks.openInNewTab,
         settings.links.useGoogleIcons
-    ], renderAll);
+    ], () => {
+        treeRendered = false;
+        if (!treeDirty && !treeLoad && sidebar.classList.contains("open")) renderAll();
+    });
 
-    const reloadSoon = debounce(reloadBookmarks, 100);
+    const reloadSoon = debounce(refreshTreeIfOpen, 100);
+    const markTreeDirty = () => {
+        treeDirty = true;
+        if (sidebar.classList.contains("open")) reloadSoon();
+    };
     for (const event of [browser.bookmarks.onCreated, browser.bookmarks.onRemoved, browser.bookmarks.onChanged, browser.bookmarks.onMoved]) {
-        event.addListener(reloadSoon);
+        event.addListener(markTreeDirty);
     }
 
-    await reloadBookmarks();
+    applyEnabledState();
+    return treeLoad;
 }
 
 export function isBookmarksEnabled() {

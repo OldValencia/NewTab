@@ -1,4 +1,5 @@
 import { EFFECTS, IMAGE_MODES } from "../backgrounds/registry.js";
+import { DEFAULT_SEARCH_APPEARANCE } from "./search-style.js";
 
 export const SCHEMA_VERSION = 2;
 export const MAX_CLOCKS = 3;
@@ -40,7 +41,7 @@ function clock({ timeFont, timeColor, dateFont = timeFont, dateColor, timeFormat
 }
 
 function theme(linksColor, clockOptions) {
-    return { linksColor, showTime: true, showDate: true, clocksLayout: "row", clocks: [clock(clockOptions)] };
+    return { linksColor, searchAppearance: "", searchStyle: {}, showTime: true, showDate: true, clocksLayout: "row", clocks: [clock(clockOptions)] };
 }
 
 const PHOTO_SHADOWS = {
@@ -70,7 +71,8 @@ const THEME_DEFAULTS = {
     floatingCircles: theme("#ffffff", { timeFont: "Courier New", timeColor: "#ced0f0", dateColor: "#ced0f0" }),
     customImage: theme("#ffffff", { timeFont: "Inter", timeColor: "#ffffff", dateColor: "#ffffff", ...PHOTO_SHADOWS }),
     onlinePhoto: theme("#ffffff", { timeFont: "Inter", timeColor: "#ffffff", dateColor: "#ffffff", ...PHOTO_SHADOWS }),
-    photoOfTheDay: theme("#ffffff", { timeFont: "Inter", timeColor: "#ffffff", dateColor: "#ffffff", ...PHOTO_SHADOWS })
+    photoOfTheDay: theme("#ffffff", { timeFont: "Inter", timeColor: "#ffffff", dateColor: "#ffffff", ...PHOTO_SHADOWS }),
+    gallery: theme("#ffffff", { timeFont: "Inter", timeColor: "#ffffff", dateColor: "#ffffff", ...PHOTO_SHADOWS })
 };
 
 export function getDefaultTheme(mode) {
@@ -93,6 +95,8 @@ export const DEFAULT_LINKS = [
 ];
 
 export const DEFAULT_IMAGE_FILTERS = { blur: 0, brightness: 100, vignette: 5, fit: "cover" };
+export const DEFAULT_WIDGET_POSITIONS = { clocks: null, links: null, weather: null, search: null };
+export const SEARCH_PLACEMENTS = ["off", "center", "edge", "button"];
 
 export function createDefaultSettings() {
     const effects = {};
@@ -108,13 +112,22 @@ export function createDefaultSettings() {
     return {
         schemaVersion: SCHEMA_VERSION,
         locale: DEFAULT_LOCALE,
+        reduceMotion: false,
+        layout: {
+            positions: { ...DEFAULT_WIDGET_POSITIONS },
+            searchPlacement: "off",
+            searchAppearance: DEFAULT_SEARCH_APPEARANCE,
+            searchStyle: {},
+            searchAutofocus: true
+        },
         background: {
             mode: "stars",
             effects,
             imageFilters: { ...DEFAULT_IMAGE_FILTERS },
             // Different background at night (scripts/backgrounds/schedule.js); off by default.
             // Empty modes are filled with the current background when it is switched on.
-            schedule: { enabled: false, dayMode: "", nightMode: "", nightStart: "20:00", dayStart: "07:00" },
+            schedule: { enabled: false, dayMode: "", nightMode: "", dayPhotoId: "", nightPhotoId: "", nightStart: "20:00", dayStart: "07:00" },
+            gallery: { items: [], selectedId: "" },
             // The Wikimedia Commons picture of the day; `date` is the local day it was loaded for.
             photoOfTheDay: { date: "", photo: null },
             onlinePhoto: {

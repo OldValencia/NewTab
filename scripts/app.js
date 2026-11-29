@@ -12,6 +12,8 @@ import { initBackgroundSchedule } from "./backgrounds/schedule.js";
 import { initClocks } from "./widgets/clocks.js";
 import { initLinks } from "./widgets/links.js";
 import { initWeather } from "./widgets/weather.js";
+import { initQuickSearch } from "./widgets/quick-search.js";
+import { initLayout } from "./widgets/layout.js";
 import { initBookmarks } from "./widgets/bookmarks.js";
 import { initHotkeys } from "./hotkeys.js";
 import { initSidebar } from "./sidebar/sidebar.js";
@@ -27,18 +29,25 @@ import { initVersionInfo } from "./sidebar/version-info.js";
 
 async function start() {
     await initSettings();
-    await initI18n(getSettings().locale);
+    initBackgroundSchedule();
+    const translationsReady = initI18n(getSettings().locale);
+    const earlyPhoto = getSettings().background.mode === "photoOfTheDay" ? initBackground(translationsReady) : null;
+    await translationsReady;
     applyTranslations();
     applyIcons();
+    const applyMotionPreference = settings => document.body.classList.toggle("reduce-motion", settings.reduceMotion);
+    applyMotionPreference(getSettings());
+    subscribe(settings => settings.reduceMotion, applyMotionPreference);
 
     initClocks();
     initLinks();
     initWeather();
-    initBackgroundSchedule(); // may switch the mode, so it runs before the first background render
-    const backgroundReady = initBackground();
+    initQuickSearch();
+    const backgroundReady = earlyPhoto ?? initBackground();
     const bookmarksReady = initBookmarks();
 
     initSidebar();
+    initLayout();
     initLanguageSection();
     initBackupSection();
     initClocksSection();

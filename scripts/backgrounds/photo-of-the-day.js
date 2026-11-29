@@ -49,7 +49,7 @@ export function photoFromFeed(image, screenWidth) {
 
 async function fetchFeedPhoto(dateKey) {
     const url = `${FEED_URL}/${dateKey.replaceAll("-", "/")}`;
-    const response = await fetch(url, { headers: { "Api-User-Agent": CLIENT_ID } });
+    const response = await fetch(url, { headers: { "Api-User-Agent": CLIENT_ID }, signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
 
     const photo = photoFromFeed((await response.json()).image, neededWidth());

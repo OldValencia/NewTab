@@ -65,14 +65,18 @@ async function createInitialSettings() {
     return { settings, canSave: true };
 }
 
-function persist() {
-    if (!canSave) return Promise.resolve();
+function persist(assets, settings = current) {
+    if (!canSave) return Promise.resolve(false);
 
-    const snapshot = structuredClone(current);
+    const snapshot = structuredClone(settings);
     const writeId = `${pageId}:${++writeCount}`;
     pendingWrite = pendingWrite
-        .then(() => browser.storage.local.set({ [SETTINGS_KEY]: snapshot, [WRITER_KEY]: writeId }))
-        .catch(error => console.error("Could not save settings:", error));
+        .then(() => browser.storage.local.set({ ...assets, [SETTINGS_KEY]: snapshot, [WRITER_KEY]: writeId }))
+        .then(() => true)
+        .catch(error => {
+            console.error("Could not save settings:", error);
+            return false;
+        });
     return pendingWrite;
 }
 
@@ -127,12 +131,14 @@ export function updateSettings(mutate) {
     return persist();
 }
 
-/** Replaces all settings (import / reset). The value is normalized first. */
-export function replaceSettings(rawSettings) {
-    current = normalizeSettings(rawSettings);
+/** Replaces all settings and optionally writes imported image assets in the same storage update. */
+export async function replaceSettings(rawSettings, assets) {
+    const replacement = normalizeSettings(rawSettings);
+    if (!await persist(assets, replacement)) return false;
+    current = replacement;
     notifySubscribers();
     notifyExternalChange();
-    return persist();
+    return true;
 }
 
 /**

@@ -17,6 +17,7 @@
 **Backgrounds.** Eleven animated scenes (waves, a solar system, drifting particles and more), your own picture,
 a random photo from Unsplash, photos for a keyword, or the Wikimedia Commons picture of the day.
 You can also have a different background at night that switches by itself.
+Save favorites to a photo collection with individual filters, then pick a saved photo for either part of the schedule.
 
 **Clocks.** Up to three, each in its own time zone and labelled with the city, so "Tokyo · +8 h" is one glance away.
 Digital or analog, with seconds if you want them, and any font, color, size and shadow.
@@ -26,6 +27,10 @@ The card stays small until you hover it. No account or API key needed.
 
 **Links and bookmarks.** A grid of your favorite sites (keys 1–9 open them), and a bookmarks panel with
 site icons, pinned bookmarks and a search that shows where each bookmark lives.
+Quick Search finds links and bookmarks together. Enable it in Search settings and choose a preset or customize the style for each background.
+
+**Layout.** Move the clocks, links, weather and Quick Search anywhere on the page. The links grid wraps on narrow windows.
+The optional Reduce Motion setting pauses animated backgrounds and hides animated weather effects.
 
 **Settings that stay out of the way.** Everything is in one side panel. Right-click any control to reset it,
 and export everything to a file to move it to another computer. Available in English, Русский, Polski, Deutsch,
