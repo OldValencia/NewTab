@@ -140,6 +140,7 @@ export function createDefaultSettings() {
             city: "",
             location: null,
             units: "metric",
+            use12Hour: false,
             cache: null
         },
         bookmarks: {

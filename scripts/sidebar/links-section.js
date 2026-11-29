@@ -4,6 +4,7 @@
 import { getActiveTheme, getSettings, onExternalChange, subscribe, updateSettings } from "../core/settings.js";
 import { MAX_LINKS, getDefaultTheme } from "../core/defaults.js";
 import { messageDialog } from "../core/dialog.js";
+import { offerUndo } from "../core/undo-notice.js";
 import { t } from "../core/i18n.js";
 import { createElement, getDraggedIndex, isListReorderDrag, isValidHttpUrl, setDraggedIndex } from "../core/utils.js";
 import { createIcon } from "../core/icons.js";
@@ -24,9 +25,33 @@ function updateLink(index, mutateLink) {
 }
 
 /** Structural changes (add / remove / reorder) re-render the list; typing never does. */
-async function changeLinkList(mutateItems) {
-    await updateSettings(settings => mutateItems(settings.links.items));
+function changeLinkList(mutateItems) {
+    const saved = updateSettings(settings => mutateItems(settings.links.items));
     renderEditor();
+    return saved;
+}
+
+function removeLink(link, focusUndo) {
+    const index = getSettings().links.items.indexOf(link);
+    if (index === -1) return;
+    changeLinkList(items => items.splice(index, 1));
+    offerUndo(t("links_removed_notice"), () => restoreLink(link, index), { focus: focusUndo });
+    if (!focusUndo) {
+        const nextRow = editor.children[index] ?? editor.lastElementChild;
+        const nextButton = nextRow?.querySelector(".delete-link") ?? addLinkButton;
+        nextButton.focus({ preventScroll: true });
+    }
+}
+
+async function restoreLink(link, index) {
+    if (getSettings().links.items.length >= MAX_LINKS) {
+        await messageDialog(t("links_alert_message_maximum_links"));
+        return false;
+    }
+
+    const position = Math.min(index, getSettings().links.items.length);
+    changeLinkList(items => items.splice(position, 0, link));
+    return editor.children[position]?.querySelector("input");
 }
 
 function moveLink(fromIndex, toIndex) {
@@ -49,7 +74,7 @@ function createLinkRow(link, index) {
         attrs: { type: "button", title: t("links_section_delete_link_title") },
         children: [createIcon("close")]
     });
-    deleteButton.addEventListener("click", () => changeLinkList(items => items.splice(index, 1)));
+    deleteButton.addEventListener("click", event => removeLink(link, event.detail === 0));
 
     const labelInput = createElement("input", { attrs: { type: "text", placeholder: t("links_section_label_placeholder") } });
     labelInput.value = link.label;

@@ -4,58 +4,55 @@
 import { t } from "./i18n.js";
 
 const modal = document.getElementById("confirm-modal");
+const titleElement = document.getElementById("confirm-title");
 const messageElement = document.getElementById("confirm-message");
 const yesButton = document.getElementById("confirm-yes");
 const noButton = document.getElementById("confirm-no");
 
-let closeCurrent = null;
+let resolveCurrent = null;
 
 export function isDialogOpen() {
-    return closeCurrent !== null;
+    return modal.open;
 }
 
-function openDialog(message, { yesText, noText }) {
-    closeCurrent?.(false);
+function closeDialog(answer) {
+    const resolve = resolveCurrent;
+    resolveCurrent = null;
+    modal.close();
+    resolve?.(answer);
+}
 
+yesButton.addEventListener("click", () => closeDialog(true));
+noButton.addEventListener("click", () => closeDialog(false));
+modal.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeDialog(false);
+});
+
+function openDialog(message, { title, yesText, noText, destructive = false }) {
+    if (modal.open) closeDialog(false);
+
+    titleElement.textContent = title ?? "";
+    titleElement.hidden = !title;
+    modal.setAttribute("aria-labelledby", title ? titleElement.id : messageElement.id);
+    if (title) modal.setAttribute("aria-describedby", messageElement.id);
+    else modal.removeAttribute("aria-describedby");
     messageElement.textContent = message;
     yesButton.textContent = yesText;
+    yesButton.classList.toggle("panel-action-danger", destructive);
     noButton.textContent = noText ?? "";
     noButton.hidden = !noText;
-    modal.classList.remove("hidden");
-    yesButton.focus();
 
     return new Promise(resolve => {
-        const close = answer => {
-            modal.classList.add("hidden");
-            yesButton.removeEventListener("click", onYes);
-            noButton.removeEventListener("click", onNo);
-            document.removeEventListener("keydown", onKeyDown, true);
-            closeCurrent = null;
-            resolve(answer);
-        };
-        const onYes = () => close(true);
-        const onNo = () => close(false);
-        const onKeyDown = event => {
-            if (event.key === "Escape") {
-                event.preventDefault();
-                close(false);
-            } else if (event.key === "Enter" && !modal.contains(event.target)) {
-                // A focused dialog button handles Enter itself (so Enter on "No" means no).
-                event.preventDefault();
-                close(true);
-            }
-        };
-
-        yesButton.addEventListener("click", onYes);
-        noButton.addEventListener("click", onNo);
-        document.addEventListener("keydown", onKeyDown, true);
-        closeCurrent = close;
+        resolveCurrent = resolve;
+        modal.showModal();
+        (noText ? noButton : yesButton).focus();
     });
 }
 
 /** Resolves to true when the user confirms. */
-export function confirmDialog(message) {
-    return openDialog(message, { yesText: t("modal_confirm_yes_button_html_default"), noText: t("modal_confirm_no_button_html_default") });
+export function confirmDialog(message, { title, yesText = t("modal_confirm_yes_button_html_default"), destructive } = {}) {
+    return openDialog(message, { title, yesText, noText: t("dialog_cancel_button"), destructive });
 }
 
 /** Shows a message with a single OK button. */

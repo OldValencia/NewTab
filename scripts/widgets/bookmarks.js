@@ -3,7 +3,8 @@
  * Which folders are open is remembered per device in localStorage (like the settings sections).
  */
 import { getSettings, subscribe, updateSettings } from "../core/settings.js";
-import { confirmDialog } from "../core/dialog.js";
+import { confirmDialog, messageDialog } from "../core/dialog.js";
+import { offerUndo } from "../core/undo-notice.js";
 import { t } from "../core/i18n.js";
 import { createIcon } from "../core/icons.js";
 import { createElement, debounce, getDraggedIndex, isListReorderDrag, setDraggedIndex } from "../core/utils.js";
@@ -147,8 +148,47 @@ async function togglePin(bookmarkId) {
 }
 
 async function deleteBookmark(bookmark) {
-    if (!await confirmDialog(t("delete_bookmark_confirmation_window_text"))) return;
-    await browser.bookmarks.remove(bookmark.id);
+    const confirmed = await confirmDialog(bookmark.title || bookmark.url, {
+        title: t("delete_bookmark_confirmation_window_text"),
+        yesText: t("bookmark_button_delete_title"),
+        destructive: true
+    });
+    if (!confirmed) return;
+    try {
+        const [current] = await browser.bookmarks.get(bookmark.id);
+        const pinnedIndex = getSettings().bookmarks.pinned.indexOf(bookmark.id);
+        await browser.bookmarks.remove(bookmark.id);
+        if (pinnedIndex >= 0) {
+            updateSettings(settings => {
+                settings.bookmarks.pinned = settings.bookmarks.pinned.filter(id => id !== bookmark.id);
+            });
+        }
+        offerUndo(t("bookmark_removed_notice"), () => restoreBookmark(current, pinnedIndex), { focus: true });
+    } catch (error) {
+        console.warn("Could not delete bookmark:", error);
+        await messageDialog(t("bookmark_delete_failed"));
+    }
+}
+
+async function restoreBookmark({ parentId, index, title, url }, pinnedIndex) {
+    let restored;
+    try {
+        const children = await browser.bookmarks.getChildren(parentId);
+        restored = await browser.bookmarks.create({
+            parentId, index: Math.min(index ?? children.length, children.length), title, url
+        });
+    } catch (error) {
+        console.warn("Could not restore bookmark:", error);
+        await messageDialog(t("bookmark_restore_failed"));
+        return false;
+    }
+
+    if (pinnedIndex >= 0) {
+        updateSettings(settings => {
+            settings.bookmarks.pinned.splice(pinnedIndex, 0, restored.id);
+        });
+    }
+    return sidebar.classList.contains("open") ? searchInput : toggleButton;
 }
 
 function startRename(item, bookmark) {

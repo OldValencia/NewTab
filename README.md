@@ -50,7 +50,7 @@ The page goes online only for the features you turn on:
 | Feature | Service | What it receives |
 |---|---|---|
 | Weather | [Open-Meteo](https://open-meteo.com) | the city you typed, or your coordinates |
-| Name of your location | [OpenStreetMap Nominatim](https://nominatim.org) | your coordinates, once, after you press "My location" |
+| Name of your location | [OpenStreetMap Nominatim](https://nominatim.org) | your saved coordinates when resolving a name in the selected interface language |
 | Online photo | [Picsum](https://picsum.photos) / [Openverse](https://openverse.org) | your search keyword, if any |
 | Photo of the day | [Wikimedia](https://commons.wikimedia.org/wiki/Commons:Picture_of_the_day) | today's date |
 | Site icons | each site's own `/favicon.ico` | a normal icon request |
@@ -62,9 +62,18 @@ Fonts are bundled with the extension, so no font services are contacted.
 
 Plain JavaScript modules, HTML and CSS. No build step and no dependencies.
 
-1. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on**.
-2. Pick `manifest.json` from this folder and open a new tab.
-3. After changing files, press **Reload** on the add-on card.
+On Windows, open a dedicated Firefox test profile with this command from the project folder.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\test-firefox.ps1
+```
+
+The script uses an installed `web-ext` or fetches it with `npx` (Node.js 20 or newer).
+It reloads the temporary add-on when source files change. Test settings persist in
+`%LOCALAPPDATA%\NewTabExtension-FirefoxTest` between runs. Use `-FirefoxPath` if needed for a custom Firefox installation.
+
+To load the add-on manually in a separate Firefox profile, open `about:debugging#/runtime/this-firefox`,
+click **Load Temporary Add-on**, and select `manifest.json`. Open a new tab to see the extension.
 
 ```
 node --test "tests/*.test.mjs"     # settings migration, formatting, weather, schedule

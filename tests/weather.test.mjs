@@ -7,14 +7,18 @@ import {
     KNOWN_WEATHER_CODES,
     convertSpeed,
     describeWeather,
+    formatForecastAge,
     formatTemperature,
+    getWeatherTimeFormat,
+    groupHoursByDate,
     localDateAt,
     upcomingDays,
     upcomingHours
 } from "../scripts/widgets/weather-conditions.js";
-import { localHourAt, placeFromNominatim } from "../scripts/widgets/weather-api.js";
-import { normalizeSettings } from "../scripts/core/normalize.js";
+import { CityNotFoundError, findCity, localHourAt, placeFromNominatim } from "../scripts/widgets/weather-api.js";
+import { getActiveTheme, getSingleVisibleClock, normalizeSettings } from "../scripts/core/normalize.js";
 import { createDefaultSettings } from "../scripts/core/defaults.js";
+import { TIME_FORMATS } from "../scripts/core/time-format.js";
 
 const LOCALES = ["en", "ru", "pl", "de", "es", "be", "uk"];
 const dictionary = JSON.parse(readFileSync(new URL("../settings/localization.json", import.meta.url), "utf8"));
@@ -88,6 +92,40 @@ test("new weather settings get defaults that keep the old behavior", () => {
     assert.equal(normalizeSettings({ weather: { enabled: true, city: "Warsaw" } }).weather.units, "metric");
     assert.equal(normalizeSettings({ weather: { units: "imperial" } }).weather.units, "imperial");
     assert.equal(normalizeSettings({ weather: { units: "kelvin" } }).weather.units, "metric");
+    assert.equal(normalizeSettings({ weather: { enabled: true } }).weather.use12Hour, false);
+    assert.equal(normalizeSettings({ weather: { use12Hour: true } }).weather.use12Hour, true);
+});
+
+test("the forecast follows one visible clock or uses its own hour format", () => {
+    const settings = createDefaultSettings();
+    const theme = getActiveTheme(settings);
+    const [clock] = theme.clocks;
+
+    assert.equal(getSingleVisibleClock(settings), clock);
+    for (const format of TIME_FORMATS) {
+        clock.timeFormat = format;
+        assert.equal(getWeatherTimeFormat(settings), format);
+    }
+
+    theme.showTime = false;
+    assert.equal(getSingleVisibleClock(settings), null);
+    assert.equal(getWeatherTimeFormat(settings), "24");
+    settings.weather.use12Hour = true;
+    assert.equal(getWeatherTimeFormat(settings), "12");
+
+    theme.showTime = true;
+    theme.clocks.push({ ...clock });
+    assert.equal(getSingleVisibleClock(settings), null);
+    assert.equal(getWeatherTimeFormat(settings), "12");
+
+    theme.clocks.length = 0;
+    assert.equal(getSingleVisibleClock(settings), null);
+    assert.equal(getWeatherTimeFormat(settings), "12");
+
+    theme.clocks.push(clock);
+    assert.equal(getWeatherTimeFormat(settings), clock.timeFormat);
+    settings.background.mode = "waves";
+    assert.equal(getWeatherTimeFormat(settings), getActiveTheme(settings).clocks[0].timeFormat);
 });
 
 test("a valid weather cache is kept, a broken or old-shaped one is dropped", () => {
@@ -127,6 +165,28 @@ test("the hourly strip starts at the current hour of the place", () => {
     assert.equal(upcomingHours(hourly, 3600, 1, now).length, 1);
 });
 
+test("the hourly forecast groups dates at the forecast location across midnight", () => {
+    const now = Date.UTC(2026, 11, 31, 21, 30);
+    const hourly = ["2026-12-31T22:00", "2026-12-31T23:00", "2027-01-01T00:00", "2027-01-01T01:00"]
+        .map(time => ({ time }));
+    const days = groupHoursByDate(upcomingHours(hourly, 2 * 3600, 24, now));
+    assert.deepEqual([...days], [
+        ["2026-12-31", [hourly[1]]],
+        ["2027-01-01", hourly.slice(2)]
+    ]);
+});
+
+test("forecast age uses completed minutes, hours and days", () => {
+    const now = Date.UTC(2026, 10, 29, 12);
+    const minute = 60_000;
+    assert.equal(formatForecastAge(now - 59_999, "en", now), null);
+    assert.equal(formatForecastAge(now + minute, "en", now), null);
+    assert.equal(formatForecastAge(now - 35 * minute, "en", now), "35 minutes ago");
+    assert.equal(formatForecastAge(now - 61 * minute, "en", now), "1 hour ago");
+    assert.equal(formatForecastAge(now - 2881 * minute, "en", now), "2 days ago");
+    assert.equal(formatForecastAge(now - 35 * minute, "ru", now), "35 минут назад");
+});
+
 test("geolocated places get a short name from OpenStreetMap", () => {
     // Trimmed real answer for 52.23,21.01 with accept-language=ru.
     const warsaw = { name: "Варшава", address: { city: "Варшава", state: "Мазовецкое воеводство", country: "Польша" } };
@@ -138,6 +198,28 @@ test("geolocated places get a short name from OpenStreetMap", () => {
     // At sea Nominatim answers 200 with only an error message.
     assert.deepEqual(placeFromNominatim({ error: "Unable to geocode" }), { name: "", country: "" });
     assert.deepEqual(placeFromNominatim(null), { name: "", country: "" });
+});
+
+test("translating a typed city keeps the previously selected coordinates", async ({ mock }) => {
+    const results = [
+        { name: "Bialystok", latitude: 40, longitude: 30, country: "Other country" },
+        { name: "Białystok", latitude: 53.13, longitude: 23.16, country: "Poland" }
+    ];
+    const fetch = mock.method(globalThis, "fetch", async () => ({ ok: true, json: async () => ({ results }) }));
+    const savedLocation = { name: "Белосток", latitude: 53.13, longitude: 23.16 };
+
+    assert.deepEqual(await findCity("Белосток", "en", savedLocation), results[1]);
+    const { searchParams } = new URL(fetch.mock.calls[0].arguments[0]);
+    assert.equal(searchParams.get("language"), "en");
+    assert.equal(searchParams.get("count"), "10");
+    await assert.rejects(findCity("Белосток", "en", { latitude: 0, longitude: 0 }), CityNotFoundError);
+});
+
+test("saved weather names retain their language when the UI language changes", () => {
+    const location = { name: "Белосток", country: "Польша", latitude: 53.13, longitude: 23.16 };
+    assert.equal(normalizeSettings({ weather: { location } }).weather.location.nameLocale, "");
+    const settings = normalizeSettings({ locale: "en", weather: { location: { ...location, nameLocale: "ru" } } });
+    assert.deepEqual(settings.weather.location, { ...location, nameLocale: "ru" });
 });
 
 test("every new weather string exists in all locales", () => {

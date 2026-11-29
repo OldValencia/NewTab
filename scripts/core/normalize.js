@@ -159,7 +159,8 @@ function normalizeLocation(location) {
         latitude: clamp(latitude, -90, 90),
         longitude: clamp(longitude, -180, 180),
         name: typeof location.name === "string" ? location.name : "",
-        country: typeof location.country === "string" ? location.country : ""
+        country: typeof location.country === "string" ? location.country : "",
+        nameLocale: oneOf(location.nameLocale, SUPPORTED_LOCALE_CODES, "")
     };
 }
 
@@ -279,4 +280,9 @@ export function normalizeSettings(raw) {
 /** Returns the clock/link styling of the active background. */
 export function getActiveTheme(settings) {
     return settings.themes[settings.background.mode];
+}
+
+export function getSingleVisibleClock(settings) {
+    const { clocks, showTime } = getActiveTheme(settings);
+    return showTime && clocks.length === 1 ? clocks[0] : null;
 }
