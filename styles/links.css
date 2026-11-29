@@ -1,19 +1,26 @@
 .links {
     position: absolute;
-    bottom: 80px;
+    bottom: 73px;
     left: 50%;
-    transform: translateX(-50%) scale(1.7);
+    transform: translateX(-50%);
     display: grid;
-    grid-template-columns: repeat(3, auto);
-    gap: 16px 48px;
+    grid-template-columns: repeat(var(--visible-link-columns, 3), minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 27.2px) clamp(12px, 5.5vw, 81.6px);
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    max-height: 42vh;
+    box-sizing: border-box;
+    padding: 4px;
+    overflow: auto;
     text-align: center;
 }
 
 .link {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 16px;
+    gap: 0.375em;
+    min-width: 0;
+    font-size: clamp(16px, 2.4vw, 27.2px);
     text-decoration: none;
     opacity: 0.9;
     transition: opacity 0.2s ease-in-out, color 0.2s ease-in-out;
@@ -28,6 +35,15 @@
 
 .link.underline:hover {
     text-decoration: underline;
+}
+
+.link > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 2px;
+    margin: -2px;
 }
 
 .links.photo-background {
@@ -46,8 +62,8 @@
     --outline: var(--link-outline, transparent);
     --shadow: var(--link-shadow, transparent);
     paint-order: stroke fill;
-    -webkit-text-stroke: 0.8px var(--outline);
-    text-shadow: 0 0.5px 1px var(--shadow);
+    -webkit-text-stroke: 0.05em var(--outline);
+    text-shadow: 0 0.03em 0.06em var(--shadow);
     transition: -webkit-text-stroke-color 0.2s ease-in-out, text-shadow 0.2s ease-in-out;
 }
 
@@ -56,9 +72,10 @@
     --shadow: var(--link-hover-shadow, transparent);
 }
 
-.favicon {
-    width: 16px;
-    height: 16px;
+.links .favicon {
+    width: 1em;
+    height: 1em;
+    flex: none;
     opacity: 0.9;
 }
 
@@ -73,4 +90,10 @@
     font-size: 10px;
     font-weight: bold;
     line-height: 1;
+}
+
+.links .favicon-fallback {
+    width: 1.6em;
+    height: 1.6em;
+    font-size: 0.625em;
 }

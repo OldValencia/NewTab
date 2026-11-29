@@ -1,4 +1,553 @@
 {
+  "search_style_ocean": {
+    "en": "Ocean",
+    "ru": "Океан",
+    "pl": "Ocean",
+    "de": "Ozean",
+    "es": "Océano",
+    "be": "Акіян",
+    "uk": "Океан"
+  },
+  "search_style_sage": {
+    "en": "Sage",
+    "ru": "Шалфей",
+    "pl": "Szałwia",
+    "de": "Salbei",
+    "es": "Salvia",
+    "be": "Шалфей",
+    "uk": "Шавлія"
+  },
+  "search_style_lavender": {
+    "en": "Lavender",
+    "ru": "Лаванда",
+    "pl": "Lawenda",
+    "de": "Lavendel",
+    "es": "Lavanda",
+    "be": "Лаванда",
+    "uk": "Лаванда"
+  },
+  "search_style_rosewood": {
+    "en": "Rosewood",
+    "ru": "Палисандр",
+    "pl": "Palisander",
+    "de": "Rosenholz",
+    "es": "Palisandro",
+    "be": "Палісандр",
+    "uk": "Палісандр"
+  },
+  "search_style_sand": {
+    "en": "Sand",
+    "ru": "Песок",
+    "pl": "Piasek",
+    "de": "Sand",
+    "es": "Arena",
+    "be": "Пясок",
+    "uk": "Пісок"
+  },
+  "search_style_midnight": {
+    "en": "Midnight",
+    "ru": "Полночь",
+    "pl": "Północ",
+    "de": "Mitternacht",
+    "es": "Medianoche",
+    "be": "Поўнач",
+    "uk": "Північ"
+  },
+  "search_style_ice": {
+    "en": "Ice",
+    "ru": "Лёд",
+    "pl": "Lód",
+    "de": "Eis",
+    "es": "Hielo",
+    "be": "Лёд",
+    "uk": "Лід"
+  },
+  "search_style_customize": {
+    "en": "Customize search style",
+    "ru": "Настроить оформление поиска",
+    "pl": "Dostosuj wygląd wyszukiwania",
+    "de": "Suchstil anpassen",
+    "es": "Personalizar estilo de búsqueda",
+    "be": "Наладзіць стыль пошуку",
+    "uk": "Налаштувати стиль пошуку"
+  },
+  "search_style_control_width": {
+    "en": "Width",
+    "ru": "Ширина",
+    "pl": "Szerokość",
+    "de": "Breite",
+    "es": "Ancho",
+    "be": "Шырыня",
+    "uk": "Ширина"
+  },
+  "search_style_control_height": {
+    "en": "Height",
+    "ru": "Высота",
+    "pl": "Wysokość",
+    "de": "Höhe",
+    "es": "Alto",
+    "be": "Вышыня",
+    "uk": "Висота"
+  },
+  "search_style_control_radius": {
+    "en": "Corner radius",
+    "ru": "Скругление",
+    "pl": "Zaokrąglenie",
+    "de": "Eckenradius",
+    "es": "Redondeado",
+    "be": "Закругленне",
+    "uk": "Заокруглення"
+  },
+  "search_style_control_opacity": {
+    "en": "Background opacity",
+    "ru": "Непрозрачность фона",
+    "pl": "Krycie tła",
+    "de": "Deckkraft des Hintergrunds",
+    "es": "Opacidad del fondo",
+    "be": "Непразрыстасць фону",
+    "uk": "Непрозорість тла"
+  },
+  "search_style_control_blur": {
+    "en": "Backdrop blur",
+    "ru": "Размытие фона",
+    "pl": "Rozmycie tła",
+    "de": "Hintergrundunschärfe",
+    "es": "Desenfoque del fondo",
+    "be": "Размыццё фону",
+    "uk": "Розмиття тла"
+  },
+  "search_style_control_border": {
+    "en": "Border strength",
+    "ru": "Выраженность рамки",
+    "pl": "Widoczność obramowania",
+    "de": "Deckkraft des Rahmens",
+    "es": "Intensidad del borde",
+    "be": "Бачнасць рамкі",
+    "uk": "Виразність рамки"
+  },
+  "search_style_control_fill": {
+    "en": "Background color",
+    "ru": "Цвет фона поля",
+    "pl": "Kolor tła pola",
+    "de": "Hintergrundfarbe",
+    "es": "Color de fondo",
+    "be": "Колер фону поля",
+    "uk": "Колір тла поля"
+  },
+  "search_style_control_ink": {
+    "en": "Text color",
+    "ru": "Цвет текста",
+    "pl": "Kolor tekstu",
+    "de": "Textfarbe",
+    "es": "Color del texto",
+    "be": "Колер тэксту",
+    "uk": "Колір тексту"
+  },
+  "search_style_reset": {
+    "en": "Reset custom adjustments",
+    "ru": "Сбросить ручные настройки",
+    "pl": "Zresetuj własne ustawienia",
+    "de": "Anpassungen zurücksetzen",
+    "es": "Restablecer ajustes personalizados",
+    "be": "Скінуць ручныя налады",
+    "uk": "Скинути ручні налаштування"
+  },
+  "global_section_title": {
+    "en": "Global",
+    "ru": "Общие",
+    "pl": "Ogólne",
+    "de": "Allgemein",
+    "es": "General",
+    "be": "Агульныя",
+    "uk": "Загальні"
+  },
+  "background_search_appearance": {
+    "en": "Search style for this background",
+    "ru": "Оформление поиска для этого фона",
+    "pl": "Styl wyszukiwania dla tego tła",
+    "de": "Suchstil für diesen Hintergrund",
+    "es": "Estilo de búsqueda para este fondo",
+    "be": "Стыль пошуку для гэтага фону",
+    "uk": "Оформлення пошуку для цього тла"
+  },
+  "background_search_inherit": {
+    "en": "Use the style from Search settings",
+    "ru": "Как в настройках поиска",
+    "pl": "Użyj stylu z ustawień wyszukiwania",
+    "de": "Stil aus den Sucheinstellungen verwenden",
+    "es": "Usar el estilo de los ajustes de búsqueda",
+    "be": "Як у наладах пошуку",
+    "uk": "Як у налаштуваннях пошуку"
+  },
+  "layout_search_appearance": {
+    "en": "Search appearance",
+    "ru": "Оформление поиска",
+    "pl": "Wygląd wyszukiwania",
+    "de": "Aussehen der Suche",
+    "es": "Estilo de búsqueda",
+    "be": "Выгляд пошуку",
+    "uk": "Оформлення пошуку"
+  },
+  "search_style_glass": {
+    "en": "Frosted glass",
+    "ru": "Матовое стекло",
+    "pl": "Matowe szkło",
+    "de": "Milchglas",
+    "es": "Cristal esmerilado",
+    "be": "Матавае шкло",
+    "uk": "Матове скло"
+  },
+  "search_style_line": {
+    "en": "Fine line",
+    "ru": "Тонкая линия",
+    "pl": "Cienka linia",
+    "de": "Feine Linie",
+    "es": "Línea fina",
+    "be": "Тонкая лінія",
+    "uk": "Тонка лінія"
+  },
+  "search_style_pearl": {
+    "en": "Pearl pill",
+    "ru": "Светлая капсула",
+    "pl": "Jasna kapsuła",
+    "de": "Helle Kapsel",
+    "es": "Cápsula clara",
+    "be": "Светлая капсула",
+    "uk": "Світла капсула"
+  },
+  "search_style_graphite": {
+    "en": "Graphite",
+    "ru": "Графит",
+    "pl": "Grafit",
+    "de": "Graphit",
+    "es": "Grafito",
+    "be": "Графіт",
+    "uk": "Графіт"
+  },
+  "search_style_amber": {
+    "en": "Amber",
+    "ru": "Янтарь",
+    "pl": "Bursztyn",
+    "de": "Bernstein",
+    "es": "Ámbar",
+    "be": "Бурштын",
+    "uk": "Бурштин"
+  },
+  "layout_reset_widget": {
+    "en": "Restore default position: {name}",
+    "ru": "Вернуть на исходное место: {name}",
+    "pl": "Przywróć pozycję domyślną: {name}",
+    "de": "Standardposition wiederherstellen: {name}",
+    "es": "Restaurar posición original: {name}",
+    "be": "Вярнуць на пачатковае месца: {name}",
+    "uk": "Повернути на початкове місце: {name}"
+  },
+  "gallery_title": {
+    "en": "Photo collection",
+    "ru": "Коллекция фонов",
+    "pl": "Kolekcja zdjęć",
+    "de": "Fotosammlung",
+    "es": "Colección de fotos",
+    "be": "Калекцыя фонаў",
+    "uk": "Колекція фонів"
+  },
+  "gallery_mode": {
+    "en": "Saved photo",
+    "ru": "Сохранённое фото",
+    "pl": "Zapisane zdjęcie",
+    "de": "Gespeichertes Foto",
+    "es": "Foto guardada",
+    "be": "Захаванае фота",
+    "uk": "Збережене фото"
+  },
+  "gallery_save": {
+    "en": "Save current photo",
+    "ru": "Сохранить текущий фон",
+    "pl": "Zapisz bieżące zdjęcie",
+    "de": "Aktuelles Foto speichern",
+    "es": "Guardar foto actual",
+    "be": "Захаваць бягучы фон",
+    "uk": "Зберегти поточне тло"
+  },
+  "gallery_already_saved": {
+    "en": "Already in your collection",
+    "ru": "Уже в коллекции",
+    "pl": "Już w kolekcji",
+    "de": "Bereits in der Sammlung",
+    "es": "Ya está en la colección",
+    "be": "Ужо ў калекцыі",
+    "uk": "Вже в колекції"
+  },
+  "gallery_empty": {
+    "en": "Save a current background photo to start your collection.",
+    "ru": "Сохраните текущую фотографию, чтобы начать коллекцию.",
+    "pl": "Zapisz bieżące zdjęcie, aby rozpocząć kolekcję.",
+    "de": "Speichere das aktuelle Hintergrundfoto, um deine Sammlung zu beginnen.",
+    "es": "Guarda la foto de fondo actual para empezar tu colección.",
+    "be": "Захавайце бягучае фота, каб пачаць калекцыю.",
+    "uk": "Збережіть поточне фото, щоб почати колекцію."
+  },
+  "gallery_photo": {
+    "en": "Photo",
+    "ru": "Фото",
+    "pl": "Zdjęcie",
+    "de": "Foto",
+    "es": "Foto",
+    "be": "Фота",
+    "uk": "Фото"
+  },
+  "gallery_name": {
+    "en": "Photo name",
+    "ru": "Название фото",
+    "pl": "Nazwa zdjęcia",
+    "de": "Fotoname",
+    "es": "Nombre de la foto",
+    "be": "Назва фота",
+    "uk": "Назва фото"
+  },
+  "gallery_use": {
+    "en": "Use {name} as background",
+    "ru": "Поставить «{name}» на фон",
+    "pl": "Ustaw „{name}” jako tło",
+    "de": "„{name}“ als Hintergrund verwenden",
+    "es": "Usar «{name}» como fondo",
+    "be": "Паставіць «{name}» на фон",
+    "uk": "Встановити «{name}» як тло"
+  },
+  "gallery_remove": {
+    "en": "Remove photo",
+    "ru": "Удалить фото",
+    "pl": "Usuń zdjęcie",
+    "de": "Foto entfernen",
+    "es": "Quitar foto",
+    "be": "Выдаліць фота",
+    "uk": "Видалити фото"
+  },
+  "gallery_remove_confirm": {
+    "en": "Remove this photo from the collection?",
+    "ru": "Удалить это фото из коллекции?",
+    "pl": "Usunąć to zdjęcie z kolekcji?",
+    "de": "Dieses Foto aus der Sammlung entfernen?",
+    "es": "¿Quitar esta foto de la colección?",
+    "be": "Выдаліць гэта фота з калекцыі?",
+    "uk": "Видалити це фото з колекції?"
+  },
+  "gallery_saved": {
+    "en": "Photo saved to your collection.",
+    "ru": "Фото сохранено в коллекцию.",
+    "pl": "Zdjęcie zapisano w kolekcji.",
+    "de": "Das Foto wurde in der Sammlung gespeichert.",
+    "es": "Foto guardada en la colección.",
+    "be": "Фота захавана ў калекцыю.",
+    "uk": "Фото збережено до колекції."
+  },
+  "gallery_save_error": {
+    "en": "Could not update your photo collection.",
+    "ru": "Не удалось обновить коллекцию фонов.",
+    "pl": "Nie udało się zaktualizować kolekcji zdjęć.",
+    "de": "Die Fotosammlung konnte nicht aktualisiert werden.",
+    "es": "No se pudo actualizar la colección de fotos.",
+    "be": "Не ўдалося абнавіць калекцыю фонаў.",
+    "uk": "Не вдалося оновити колекцію фонів."
+  },
+  "backup_restore_error": {
+    "en": "Could not save the imported backup.",
+    "ru": "Не удалось сохранить настройки из резервной копии.",
+    "pl": "Nie udało się zapisać zaimportowanej kopii.",
+    "de": "Die importierte Sicherung konnte nicht gespeichert werden.",
+    "es": "No se pudo guardar la copia de seguridad importada.",
+    "be": "Не ўдалося захаваць налады з рэзервовай копіі.",
+    "uk": "Не вдалося зберегти налаштування з резервної копії."
+  },
+  "search_section_title": {
+    "en": "Search",
+    "ru": "Поиск",
+    "pl": "Wyszukiwanie",
+    "de": "Suche",
+    "es": "Búsqueda",
+    "be": "Пошук",
+    "uk": "Пошук"
+  },
+  "layout_section_title": {
+    "en": "Layout",
+    "ru": "Раскладка",
+    "pl": "Układ",
+    "de": "Layout",
+    "es": "Disposición",
+    "be": "Макет",
+    "uk": "Розташування"
+  },
+  "layout_edit": {
+    "en": "Edit layout",
+    "ru": "Изменить раскладку",
+    "pl": "Edytuj układ",
+    "de": "Layout bearbeiten",
+    "es": "Editar disposición",
+    "be": "Рэдагаваць макет",
+    "uk": "Змінити розташування"
+  },
+  "layout_hint": {
+    "en": "Drag a widget or move it with the arrow keys.",
+    "ru": "Перетащите виджет мышью или переместите его стрелками.",
+    "pl": "Przeciągnij widżet lub przesuń go klawiszami strzałek.",
+    "de": "Ziehe ein Widget oder verschiebe es mit den Pfeiltasten.",
+    "es": "Arrastra un widget o muévelo con las flechas.",
+    "be": "Перацягніце віджэт або перамясціце яго клавішамі са стрэлкамі.",
+    "uk": "Перетягніть віджет мишею або перемістіть його стрілками."
+  },
+  "layout_save": {
+    "en": "Save",
+    "ru": "Сохранить",
+    "pl": "Zapisz",
+    "de": "Speichern",
+    "es": "Guardar",
+    "be": "Захаваць",
+    "uk": "Зберегти"
+  },
+  "layout_cancel": {
+    "en": "Cancel",
+    "ru": "Отмена",
+    "pl": "Anuluj",
+    "de": "Abbrechen",
+    "es": "Cancelar",
+    "be": "Скасаваць",
+    "uk": "Скасувати"
+  },
+  "layout_reset": {
+    "en": "Reset positions",
+    "ru": "Сбросить позиции",
+    "pl": "Przywróć pozycje",
+    "de": "Positionen zurücksetzen",
+    "es": "Restablecer posiciones",
+    "be": "Скінуць пазіцыі",
+    "uk": "Скинути позиції"
+  },
+  "layout_clocks": {
+    "en": "Clocks",
+    "ru": "Часы",
+    "pl": "Zegary",
+    "de": "Uhren",
+    "es": "Relojes",
+    "be": "Гадзіннікі",
+    "uk": "Годинники"
+  },
+  "layout_links": {
+    "en": "Links",
+    "ru": "Ссылки",
+    "pl": "Linki",
+    "de": "Links",
+    "es": "Enlaces",
+    "be": "Спасылкі",
+    "uk": "Посилання"
+  },
+  "layout_weather": {
+    "en": "Weather",
+    "ru": "Погода",
+    "pl": "Pogoda",
+    "de": "Wetter",
+    "es": "Tiempo",
+    "be": "Надвор’е",
+    "uk": "Погода"
+  },
+  "layout_reduce_motion": {
+    "en": "Reduce motion",
+    "ru": "Меньше анимации",
+    "pl": "Ogranicz animacje",
+    "de": "Animationen reduzieren",
+    "es": "Reducir animaciones",
+    "be": "Паменшыць анімацыю",
+    "uk": "Менше анімації"
+  },
+  "layout_search_off": {
+    "en": "Off",
+    "ru": "Выключен",
+    "pl": "Wyłączone",
+    "de": "Aus",
+    "es": "Desactivado",
+    "be": "Выключаны",
+    "uk": "Вимкнено"
+  },
+  "layout_search_center": {
+    "en": "Center",
+    "ru": "По центру",
+    "pl": "Na środku",
+    "de": "Mitte",
+    "es": "Centro",
+    "be": "Па цэнтры",
+    "uk": "По центру"
+  },
+  "layout_search_edge": {
+    "en": "Top edge",
+    "ru": "У верхнего края",
+    "pl": "Górna krawędź",
+    "de": "Oberer Rand",
+    "es": "Borde superior",
+    "be": "Каля верхняга краю",
+    "uk": "Біля верхнього краю"
+  },
+  "layout_search_button": {
+    "en": "Button",
+    "ru": "Кнопка",
+    "pl": "Przycisk",
+    "de": "Schaltfläche",
+    "es": "Botón",
+    "be": "Кнопка",
+    "uk": "Кнопка"
+  },
+  "layout_search_autofocus": {
+    "en": "Focus the visible search field when possible",
+    "ru": "По возможности ставить курсор в открытое поле поиска",
+    "pl": "W miarę możliwości ustaw kursor w widocznym polu wyszukiwania",
+    "de": "Sichtbares Suchfeld nach Möglichkeit fokussieren",
+    "es": "Enfocar el campo de búsqueda visible cuando sea posible",
+    "be": "Па магчымасці ставіць курсор у адкрытае поле пошуку",
+    "uk": "За можливості встановлювати курсор у відкрите поле пошуку"
+  },
+  "search_title": {
+    "en": "Quick search",
+    "ru": "Быстрый поиск",
+    "pl": "Szybkie wyszukiwanie",
+    "de": "Schnellsuche",
+    "es": "Búsqueda rápida",
+    "be": "Хуткі пошук",
+    "uk": "Швидкий пошук"
+  },
+  "search_placeholder": {
+    "en": "Search links and bookmarks",
+    "ru": "Поиск по ссылкам и закладкам",
+    "pl": "Szukaj w linkach i zakładkach",
+    "de": "Links und Lesezeichen durchsuchen",
+    "es": "Buscar en enlaces y marcadores",
+    "be": "Шукаць па спасылках і закладках",
+    "uk": "Шукати в посиланнях і закладках"
+  },
+  "search_no_results": {
+    "en": "No matching links or bookmarks",
+    "ru": "Совпадений не найдено",
+    "pl": "Brak pasujących linków i zakładek",
+    "de": "Keine passenden Links oder Lesezeichen",
+    "es": "No se encontraron enlaces ni marcadores",
+    "be": "Супадзенняў не знойдзена",
+    "uk": "Збігів не знайдено"
+  },
+  "links_max_columns": {
+    "en": "Maximum columns",
+    "ru": "Максимум колонок",
+    "pl": "Maksimum kolumn",
+    "de": "Maximale Spaltenzahl",
+    "es": "Máximo de columnas",
+    "be": "Максімум слупкоў",
+    "uk": "Максимум колонок"
+  },
+  "background_custom_image_open_error": {
+    "en": "Could not open or save this image.",
+    "ru": "Не удалось открыть или сохранить изображение.",
+    "pl": "Nie udało się otworzyć lub zapisać obrazu.",
+    "de": "Das Bild konnte nicht geöffnet oder gespeichert werden.",
+    "es": "No se pudo abrir o guardar la imagen.",
+    "be": "Не ўдалося адкрыць або захаваць відарыс.",
+    "uk": "Не вдалося відкрити або зберегти зображення."
+  },
   "bookmark_sidebar_header": {
     "en": "Bookmarks",
     "ru": "Закладки",

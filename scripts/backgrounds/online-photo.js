@@ -11,6 +11,7 @@ const OPENVERSE_URL = "https://api.openverse.org/v1/images/";
 const OPENVERSE_PAGE_SIZE = 20;
 const OPENVERSE_MAX_WIDTH = 6000;
 const PRELOAD_ATTEMPTS = 3;
+const REQUEST_TIMEOUT_MS = 12000;
 
 function shuffle(items) {
     const result = [...items];
@@ -30,7 +31,7 @@ function screenSize() {
 }
 
 async function fetchJson(url) {
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
     return response.json();
 }
@@ -87,7 +88,9 @@ async function fetchOpenversePhotos(query) {
 function preloadImage(url) {
     const image = new Image();
     image.src = url;
-    return image.decode();
+    // Dropping the source also rejects decode if the image server stalls.
+    const timer = setTimeout(() => image.removeAttribute("src"), REQUEST_TIMEOUT_MS);
+    return image.decode().finally(() => clearTimeout(timer));
 }
 
 export async function canLoadImage(url) {

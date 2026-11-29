@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { isLegacySettings, migrateLegacySettings } from "../scripts/core/migration.js";
-import { normalizeSettings } from "../scripts/core/normalize.js";
+import { getSearchAppearance, getSearchStyle, normalizeSettings } from "../scripts/core/normalize.js";
+import { SEARCH_APPEARANCES } from "../scripts/core/search-style.js";
 import { BACKGROUND_MODES, createDefaultSettings } from "../scripts/core/defaults.js";
 
 const loadFixture = name => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
@@ -22,6 +23,73 @@ test("detects legacy settings", () => {
     assert.equal(isLegacySettings(FRESH), true);
     assert.equal(isLegacySettings(createDefaultSettings()), false);
     assert.equal(isLegacySettings(null), false);
+});
+
+test("layout settings are optional and damaged positions fall back safely", () => {
+    const defaults = normalizeSettings({});
+    assert.equal(defaults.reduceMotion, false);
+    assert.equal(defaults.layout.searchPlacement, "off");
+    assert.equal(defaults.layout.searchAppearance, "glass");
+    assert.deepEqual(defaults.layout.positions, { clocks: null, links: null, weather: null, search: null });
+
+    const settings = normalizeSettings({ reduceMotion: true, layout: {
+        searchPlacement: "button",
+        searchAppearance: "amber",
+        positions: { search: { x: -0.1, y: 1.1 }, links: { x: 0.4, y: 0.2 }, clocks: { x: "0.5", y: 0.5 } }
+    } });
+    assert.equal(settings.reduceMotion, true);
+    assert.equal(settings.layout.searchPlacement, "button");
+    assert.equal(settings.layout.searchAppearance, "amber");
+    assert.equal(normalizeSettings({ layout: { searchAppearance: "unknown" } }).layout.searchAppearance, "glass");
+    assert.deepEqual(settings.layout.positions, { clocks: null, links: { x: 0.4, y: 0.2 }, weather: null, search: { x: 0, y: 1 } });
+    assert.deepEqual(normalizeSettings(settings), settings);
+});
+
+test("old search placement and style survive when background overrides are added", () => {
+    const legacy = normalizeSettings({ background: { mode: "waves" } });
+    assert.equal(legacy.layout.searchPlacement, "off");
+
+    const settings = normalizeSettings({
+        layout: { searchPlacement: "edge", searchAppearance: "amber" },
+        themes: { stars: { searchAppearance: "line" }, waves: { searchAppearance: "unknown" } },
+        background: { gallery: { items: [
+            { id: "day", photo: null, searchAppearance: "pearl" },
+            { id: "night", photo: null, searchAppearance: "graphite" },
+            { id: "older-photo", photo: null }
+        ] } }
+    });
+    assert.equal(settings.layout.searchPlacement, "edge");
+    assert.equal(getSearchAppearance(settings), "line");
+    settings.background.mode = "waves";
+    assert.equal(getSearchAppearance(settings), "amber");
+    settings.background.mode = "gallery";
+    for (const [id, style] of [["day", "pearl"], ["night", "graphite"], ["older-photo", "amber"]]) {
+        settings.background.gallery.selectedId = id;
+        assert.equal(getSearchAppearance(settings), style);
+    }
+    assert.deepEqual(normalizeSettings(settings), settings);
+});
+
+test("search adjustments respect the global style and separate background presets", () => {
+    assert.equal(SEARCH_APPEARANCES.length, 12);
+    const input = {
+        layout: { searchAppearance: "glass", searchStyle: { width: 500, opacity: 0, ink: "#AABBCC" } },
+        themes: { stars: { searchStyle: { fill: "#24142a", blur: 99 } }, waves: { searchAppearance: "sage" } },
+        background: { gallery: { items: [{ id: "night", photo: null, searchStyle: { border: -1 } }] } }
+    };
+    const settings = normalizeSettings(input);
+    assert.equal(settings.layout.searchPlacement, "off");
+    assert.deepEqual(settings.layout.searchStyle, { width: 500, opacity: 0, ink: "#aabbcc" });
+    assert.deepEqual(settings.themes.stars.searchStyle, { blur: 30, fill: "#24142a" });
+    assert.equal(getSearchStyle(settings).edgeWidth, 500);
+    assert.equal(getSearchStyle(settings).fill, "#24142a");
+    assert.equal(getSearchStyle(settings).opacity, 0);
+    settings.background.mode = "waves";
+    assert.equal(getSearchStyle(settings).width, 390);
+    settings.background.mode = "gallery";
+    assert.equal(getSearchStyle(settings).width, 500);
+    assert.equal(getSearchStyle(settings).border, 0);
+    assert.deepEqual(normalizeSettings(settings), settings);
 });
 
 test("fresh 1.0.2 install keeps what the user saw", () => {

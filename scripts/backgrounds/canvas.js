@@ -17,6 +17,10 @@ export function createFullWindowCanvas(layer, { devicePixelRatio = 1 } = {}) {
 
 /** Runs `drawFrame` on every animation frame; returns a function that stops the loop. */
 export function startAnimationLoop(drawFrame) {
+    if (document.body.classList.contains("reduce-motion")) {
+        drawFrame();
+        return () => {};
+    }
     let frameId = null;
 
     const tick = () => {

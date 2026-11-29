@@ -4,11 +4,14 @@
  */
 import { getSettings, subscribe, updateSettings } from "../core/settings.js";
 import { loadCustomImage, onCustomImageChange } from "../core/image-store.js";
-import { debounce, wait } from "../core/utils.js";
+import { loadGalleryImage, onGalleryImageChange } from "../core/gallery-images.js";
+import { debounce, isValidHttpUrl, wait } from "../core/utils.js";
 import { t } from "../core/i18n.js";
 import { getEffect, isImageMode } from "./registry.js";
-import { canLoadImage, isPhotoChangeDue, msUntilNextPhoto, pickNextPhoto } from "./online-photo.js";
+import { canLoadImage, isPhotoChangeDue, msUntilNextPhoto } from "./online-photo.js";
+import { nextOnlinePhoto, onOnlinePhotoChange, readOnlinePhotoState } from "./online-photo-state.js";
 import { fetchPhotoOfTheDay, localDateKey, msUntilNextDay } from "./photo-of-the-day.js";
+import { getGalleryPhoto, getImageFilters } from "./gallery.js";
 
 const layer = document.getElementById("background-layer");
 const vignetteLayer = document.getElementById("vignette-layer");
@@ -16,8 +19,6 @@ const photoCredit = document.getElementById("photo-credit");
 
 const FADE_MS = 400;
 const RETRY_AFTER_ERROR_MS = 5 * 60 * 1000;
-// Modes whose picture has an author to credit in the bottom-left corner.
-const CREDITED_MODES = new Set(["onlinePhoto", "photoOfTheDay"]);
 const IMAGE_FITS = {
     cover: { size: "cover", repeat: "no-repeat", position: "center" },
     contain: { size: "contain", repeat: "no-repeat", position: "center" },
@@ -27,11 +28,12 @@ const IMAGE_FITS = {
 };
 
 let activeMode = null;
-let activePhotoQuery = null;
 let stopActiveEffect = null;
 let renderToken = 0;
 let photoTimerId = null;
 let imageUrl = null;
+let imagePhoto = null;
+let onlineState = null;
 const photoStatusListeners = new Set();
 const imageListeners = new Set();
 
@@ -45,6 +47,10 @@ export function onBackgroundImageChange(listener) {
     listener(imageUrl);
 }
 
+export function getDisplayedImage() {
+    return { mode: activeMode, url: imageUrl, photo: imagePhoto };
+}
+
 function setPhotoStatus(status) {
     for (const listener of photoStatusListeners) listener(status);
 }
@@ -54,6 +60,7 @@ function stopCurrentBackground() {
     stopActiveEffect = null;
     clearTimeout(photoTimerId);
     photoTimerId = null;
+    onlineState = null;
 }
 
 function resetLayer(opacity) {
@@ -64,15 +71,18 @@ function resetLayer(opacity) {
     setLayerImage(null);
 }
 
-function setLayerImage(url) {
+function setLayerImage(url, photo = null) {
     layer.style.backgroundImage = url ? `url(${JSON.stringify(url)})` : "";
-    if (url === imageUrl) return;
+    if (url === imageUrl && photo === imagePhoto) return;
     imageUrl = url;
+    imagePhoto = photo;
     for (const listener of imageListeners) listener(url);
 }
 
 function applyImageFilters() {
-    const { mode, imageFilters } = getSettings().background;
+    const settings = getSettings();
+    const { mode } = settings.background;
+    const imageFilters = getImageFilters(settings);
 
     if (!isImageMode(mode)) {
         layer.style.filter = "";
@@ -94,87 +104,80 @@ function applyImageFilters() {
 
 function renderPhotoCredit(photo) {
     photoCredit.replaceChildren();
-    const showCredit = CREDITED_MODES.has(getSettings().background.mode) && photo?.author;
+    const showCredit = photo?.author || photo?.license;
     photoCredit.hidden = !showCredit;
     if (!showCredit) return;
 
-    const authorLink = document.createElement(photo.sourceUrl ? "a" : "span");
+    const linkAuthor = isValidHttpUrl(photo.sourceUrl);
+    const authorLink = document.createElement(linkAuthor ? "a" : "span");
     authorLink.textContent = photo.author;
-    if (photo.sourceUrl) authorLink.href = photo.sourceUrl;
+    if (linkAuthor) authorLink.href = photo.sourceUrl;
 
-    photoCredit.append(`${t("background_photo_credit_prefix")} `, authorLink);
+    photoCredit.append(`${t("background_photo_credit_prefix")} `);
+    if (photo.author) photoCredit.append(authorLink);
 
     if (photo.license) {
-        const license = document.createElement(photo.licenseUrl ? "a" : "span");
+        const linkLicense = isValidHttpUrl(photo.licenseUrl);
+        const license = document.createElement(linkLicense ? "a" : "span");
         license.textContent = photo.license;
-        if (photo.licenseUrl) license.href = photo.licenseUrl;
-        photoCredit.append(" · ", license);
+        if (linkLicense) license.href = photo.licenseUrl;
+        if (photo.author) photoCredit.append(" · ");
+        photoCredit.append(license);
     }
 }
 
-function scheduleNextPhoto({ afterError = false } = {}) {
+function scheduleNextPhoto() {
     clearTimeout(photoTimerId);
-    const interval = getSettings().background.onlinePhoto.interval;
-    // After a failure (offline, rate limit) wait instead of retrying immediately; only timed intervals retry.
-    const delay = afterError
-        ? (Number.isFinite(Number(interval)) ? RETRY_AFTER_ERROR_MS : null)
-        : msUntilNextPhoto(getSettings().background.onlinePhoto);
+    if (!onlineState) return;
+    const { interval } = getSettings().background.onlinePhoto;
+    const delay = msUntilNextPhoto({ ...onlineState, interval });
     if (delay !== null) {
-        photoTimerId = setTimeout(() => showNextOnlinePhoto(), delay);
+        const retryDelay = onlineState.retryAt - Date.now();
+        photoTimerId = setTimeout(() => showNextOnlinePhoto(false), Math.max(delay, retryDelay));
     }
 }
 
-async function showOnlinePhoto({ forceNew }) {
-    const onlinePhoto = getSettings().background.onlinePhoto;
-    const token = renderToken;
+function showOnlineState(state) {
+    if (activeMode !== "onlinePhoto" || getSettings().background.mode !== "onlinePhoto" ||
+        state.query !== getSettings().background.onlinePhoto.query) return;
+    if (onlineState?.query === state.query && onlineState.lastChangedAt > state.lastChangedAt) return;
+    onlineState = state;
+    if (state.current) showPhoto(state.current);
+    setPhotoStatus(state.retryAt > Date.now() ? "error" : "idle");
+    scheduleNextPhoto();
+}
 
-    // The saved photo may be gone (e.g. an expired Pixabay link from 1.0.x); then load a new one.
-    if (!forceNew && !isPhotoChangeDue(onlinePhoto) && await canLoadImage(onlinePhoto.current.url)) {
-        if (token !== renderToken) return;
-        setLayerImage(onlinePhoto.current.url);
-        renderPhotoCredit(onlinePhoto.current);
-        scheduleNextPhoto();
-        return;
-    }
+async function showOnlinePhoto() {
+    const config = getSettings().background.onlinePhoto;
+    const token = renderToken;
+    const state = await readOnlinePhotoState(config);
     if (token !== renderToken) return;
-
-    // Show the previous photo right away while the next one loads.
-    if (onlinePhoto.current) setLayerImage(onlinePhoto.current.url);
-    renderPhotoCredit(onlinePhoto.current);
-    await showNextOnlinePhoto();
+    showOnlineState(state);
+    if (state.retryAt > Date.now()) return;
+    if (!isPhotoChangeDue({ ...state, interval: config.interval }) && await canLoadImage(state.current.url)) return;
+    if (token === renderToken && onlineState === state) await showNextOnlinePhoto(false);
 }
 
-/** Loads the next photo from the queue/network and shows it. */
-export async function showNextOnlinePhoto() {
+/** A click or a timer requests the next photo. The result is normally delivered to every tab. */
+export async function showNextOnlinePhoto(manual = true) {
     const token = renderToken;
+    const { mode, onlinePhoto: config } = getSettings().background;
+    if (mode !== "onlinePhoto" || activeMode !== mode) return;
+    clearTimeout(photoTimerId);
+    const isCurrent = () => token === renderToken;
     setPhotoStatus("loading");
-
     try {
-        const next = await pickNextPhoto(getSettings().background.onlinePhoto);
-        if (token !== renderToken) return;
-
-        await updateSettings(settings => {
-            Object.assign(settings.background.onlinePhoto, next, { lastChangedAt: Date.now() });
-        });
-        if (token !== renderToken) return;
-        setLayerImage(next.current.url);
-        renderPhotoCredit(next.current);
-        setPhotoStatus("idle");
-        scheduleNextPhoto();
+        const shown = onlineState ?? await readOnlinePhotoState(config);
+        const next = await nextOnlinePhoto(config, shown, { manual, isCurrent });
+        if (isCurrent()) showOnlineState(next);
     } catch (error) {
-        console.warn("Could not load an online photo:", error);
-        if (token === renderToken) {
-            setPhotoStatus("error");
-            scheduleNextPhoto({ afterError: true });
-        }
-    } finally {
-        // A newer render took over; don't leave the sidebar stuck on "loading".
-        if (token !== renderToken) setPhotoStatus("idle");
+        console.warn("Could not sync the online photo:", error);
+        if (isCurrent()) setPhotoStatus("error");
     }
 }
 
 function showPhoto(photo) {
-    setLayerImage(photo.url);
+    setLayerImage(photo.url, photo);
     renderPhotoCredit(photo);
 }
 
@@ -220,11 +223,11 @@ async function showPhotoOfTheDay() {
 
 async function render() {
     const token = ++renderToken;
-    const { mode, effects, onlinePhoto } = getSettings().background;
+    const { background } = getSettings();
+    const { mode, effects } = background;
     const isModeSwitch = activeMode !== null && activeMode !== mode;
-    const isNewPhotoQuery = activeMode === "onlinePhoto" && mode === "onlinePhoto" && activePhotoQuery !== onlinePhoto.query;
 
-    if (isModeSwitch) {
+    if (isModeSwitch && !getSettings().reduceMotion) {
         layer.style.opacity = "0";
         await wait(FADE_MS);
         if (token !== renderToken) return;
@@ -233,7 +236,7 @@ async function render() {
     stopCurrentBackground();
     resetLayer(isModeSwitch ? "0" : "1");
     activeMode = mode;
-    activePhotoQuery = onlinePhoto.query;
+    setPhotoStatus("idle");
     renderPhotoCredit(null);
 
     const effect = getEffect(mode);
@@ -243,6 +246,12 @@ async function render() {
         const url = await loadCustomImage();
         if (token !== renderToken) return;
         setLayerImage(url);
+    } else if (mode === "gallery") {
+        const item = getGalleryPhoto(background);
+        const url = item?.photo?.url ?? (item && await loadGalleryImage(item.id));
+        if (token !== renderToken) return;
+        setLayerImage(url ?? null, item?.photo ?? null);
+        renderPhotoCredit(item?.photo);
     }
 
     if (token !== renderToken) return;
@@ -250,7 +259,7 @@ async function render() {
     layer.style.opacity = "1";
 
     if (mode === "onlinePhoto") {
-        await showOnlinePhoto({ forceNew: isNewPhotoQuery });
+        await showOnlinePhoto();
     } else if (mode === "photoOfTheDay") {
         await showPhotoOfTheDay();
     }
@@ -259,8 +268,9 @@ async function render() {
 /** What requires re-rendering the background (filters are applied separately, without a restart). */
 function selectRenderInputs(settings) {
     const { mode, effects, onlinePhoto } = settings.background;
-    if (getEffect(mode)) return { mode, params: effects[mode] };
+    if (getEffect(mode)) return { mode, params: effects[mode], reduceMotion: settings.reduceMotion };
     if (mode === "onlinePhoto") return { mode, query: onlinePhoto.query };
+    if (mode === "gallery") return { mode, id: settings.background.gallery.selectedId };
     return { mode };
 }
 
@@ -268,13 +278,18 @@ export async function initBackground() {
     // Subscribe first: the first render can wait for the network (online photo),
     // and changes made in the sidebar meanwhile must not be missed.
     subscribe(selectRenderInputs, () => render());
-    subscribe(settings => settings.background.imageFilters, applyImageFilters);
+    subscribe(getImageFilters, applyImageFilters);
+    onOnlinePhotoChange(showOnlineState);
     subscribe(settings => settings.background.onlinePhoto.interval, () => {
         if (getSettings().background.mode === "onlinePhoto") scheduleNextPhoto();
     });
 
     onCustomImageChange(() => {
         if (getSettings().background.mode === "customImage") render();
+    });
+    onGalleryImageChange(id => {
+        const { mode, gallery } = getSettings().background;
+        if (mode === "gallery" && gallery.selectedId === id) render();
     });
 
     window.addEventListener("resize", debounce(() => {

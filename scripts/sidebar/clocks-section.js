@@ -342,9 +342,8 @@ async function addClock() {
 async function resetTimeAndDate() {
     await updateSettings(settings => {
         const theme = getActiveTheme(settings);
-        const defaults = getDefaultTheme(settings.background.mode);
-        // Links color shares the theme but has its own reset, so it is kept.
-        Object.assign(theme, defaults, { linksColor: theme.linksColor });
+        const { clocks, clocksLayout, showTime, showDate } = getDefaultTheme(settings.background.mode);
+        Object.assign(theme, { clocks, clocksLayout, showTime, showDate });
     });
     renderAll();
     syncBoundControls();

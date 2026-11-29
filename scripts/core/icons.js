@@ -33,6 +33,7 @@ const ICONS = {
     folder: [["path", { d: "M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" }]],
     chevron: [["path", { d: "M9 6l6 6-6 6" }]],
     search: [["circle", { cx: 11, cy: 11, r: 6.5 }], ["path", { d: "M20 20l-4.4-4.4" }]],
+    move: [["path", { d: "M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" }]],
     pencil: [["path", { d: "M4.5 19.5h4l10-10-4-4-10 10z" }], ["path", { d: "M13 7l4 4" }]],
     trash: [["path", { d: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13" }]],
     check: [["path", { d: "M5 12.5l4.5 4.5L19 7.5" }]],

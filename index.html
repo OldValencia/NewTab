@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="styles/sidebar.css"/>
     <link rel="stylesheet" href="styles/weather.css"/>
     <link rel="stylesheet" href="styles/bookmarks.css"/>
+    <link rel="stylesheet" href="styles/layout.css"/>
 
     <script type="module" src="scripts/app.js"></script>
 </head>
@@ -72,6 +73,19 @@
         data-icon="menu" data-i18n-title="sidebar_h2_title_settings_text"></button>
 <div id="sidebar" class="sidebar glass-panel">
     <h2 class="sidebar-group-title" data-i18n="sidebar_h2_title_settings_text">Settings</h2>
+
+    <section data-section="global">
+        <div class="section-header">
+            <span class="section-icon" data-icon="globe"></span>
+            <h3 data-i18n="global_section_title">Global</h3>
+            <button class="toggle-section" type="button" data-icon="chevron" tabindex="-1"></button>
+        </div>
+        <div class="section-content">
+            <label data-i18n="layout_reduce_motion">
+                <input id="reduce-motion" type="checkbox"> Reduce motion
+            </label>
+        </div>
+    </section>
 
     <section data-section="hotkeys-section">
         <div class="section-header">
@@ -167,7 +181,7 @@
         </div>
         <div class="section-content">
             <div class="cols-control">
-                <span data-i18n="links_section_columns">Columns:</span>
+                <span data-i18n="links_max_columns">Maximum columns</span>
                 <button id="cols-minus" type="button" data-icon="minus"></button>
                 <span id="cols-value">3</span>
                 <button id="cols-plus" type="button" data-icon="plus"></button>
@@ -209,6 +223,44 @@
         </div>
     </section>
 
+    <section data-section="layout">
+        <div class="section-header">
+            <span class="section-icon" data-icon="search"></span>
+            <h3 data-i18n="search_section_title">Search</h3>
+            <button class="toggle-section" type="button" data-icon="chevron" tabindex="-1"></button>
+        </div>
+        <div class="section-content">
+            <label data-i18n="search_title">Quick search
+                <select id="search-placement">
+                    <option value="off" data-i18n="layout_search_off">Off</option>
+                    <option value="center" data-i18n="layout_search_center">Center</option>
+                    <option value="edge" data-i18n="layout_search_edge">Top edge</option>
+                    <option value="button" data-i18n="layout_search_button">Button</option>
+                </select>
+            </label>
+            <label data-i18n="layout_search_appearance">Search appearance
+                <select id="search-appearance"></select>
+            </label>
+            <details id="search-style-controls" class="search-style-controls">
+                <summary data-i18n="search_style_customize">Customize search style</summary>
+            </details>
+            <label data-i18n="layout_search_autofocus">
+                <input id="search-autofocus" type="checkbox"> Focus the visible search field when possible
+            </label>
+        </div>
+    </section>
+
+    <section data-section="layout-editor">
+        <div class="section-header">
+            <span class="section-icon" data-icon="move"></span>
+            <h3 data-i18n="layout_section_title">Layout</h3>
+            <button class="toggle-section" type="button" data-icon="chevron" tabindex="-1"></button>
+        </div>
+        <div class="section-content">
+            <button id="edit-layout" class="sidebar-wide-button" type="button" data-icon="pencil" data-i18n="layout_edit">Edit layout</button>
+        </div>
+    </section>
+
     <section data-section="background">
         <div class="section-header">
             <span class="section-icon" data-icon="image"></span>
@@ -218,6 +270,15 @@
         <div class="section-content">
             <!-- Filled from scripts/backgrounds/registry.js -->
             <div id="background-modes" class="background-modes"></div>
+
+            <details id="photo-gallery" class="photo-gallery">
+                <summary data-i18n="gallery_title">Photo collection</summary>
+                <button id="save-background-photo" class="sidebar-wide-button" type="button" data-icon="star"
+                        data-i18n="gallery_save" hidden>Save current photo</button>
+                <p id="gallery-empty" class="section-hint" data-i18n="gallery_empty">Save a current background photo to start your collection.</p>
+                <div id="gallery-photos"></div>
+            </details>
+            <p id="gallery-status" class="section-hint" role="status" hidden></p>
 
             <div id="custom-image-options" class="procedural-controls-element" hidden>
                 <button id="choose-custom-image" class="sidebar-wide-button" type="button"
@@ -272,6 +333,14 @@
                     </select>
                 </label>
             </div>
+            <label data-i18n="background_search_appearance">Search style for this background
+                <select id="background-search-appearance">
+                    <option value="" data-i18n="background_search_inherit">Use the style from Search settings</option>
+                </select>
+            </label>
+            <details id="background-search-style-controls" class="search-style-controls">
+                <summary data-i18n="search_style_customize">Customize search style</summary>
+            </details>
             <div class="background-schedule">
                 <label data-i18n="background_schedule_toggle">
                     <input type="checkbox" id="bg-schedule-enabled">
@@ -358,6 +427,22 @@
 <!-- 🔗 Links -->
 <div class="links" id="links-container"></div>
 
+<div id="quick-search" class="quick-search-skin" hidden>
+    <button id="quick-search-toggle" class="panel-action" type="button" data-icon="search" data-i18n-title="search_title"
+            aria-controls="quick-search-field" aria-expanded="false" hidden></button>
+    <div id="quick-search-field" hidden>
+        <label class="quick-search-input">
+            <span class="quick-search-prompt" data-icon="search" aria-hidden="true">
+                <span data-i18n="search_placeholder">Search links and bookmarks</span>
+            </span>
+            <input id="quick-search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="quick-search-results"
+                   aria-expanded="false" autocomplete="off" placeholder="Search links and bookmarks" data-i18n-placeholder="search_placeholder">
+        </label>
+        <div id="quick-search-results" role="listbox" hidden></div>
+        <div id="quick-search-status" role="status" hidden></div>
+    </div>
+</div>
+
 <!-- 🌦️ Weather -->
 <div id="weather-widget" hidden>
     <div class="weather-summary" id="weather-summary"></div>
@@ -379,6 +464,16 @@
                         data-i18n-title="weather_widget_button_my_geolocation"></button>
             </div>
         </div>
+    </div>
+</div>
+
+<div id="layout-handles" hidden></div>
+<div id="layout-toolbar" role="group" hidden>
+    <span data-i18n="layout_hint">Drag a widget or move it with the arrow keys.</span>
+    <div class="layout-actions">
+        <button id="save-layout" class="panel-action" type="button" data-icon="check" data-i18n="layout_save">Save</button>
+        <button id="cancel-layout" class="panel-action" type="button" data-icon="close" data-i18n="layout_cancel">Cancel</button>
+        <button id="reset-layout" class="panel-action" type="button" data-icon="reset" data-i18n="layout_reset">Reset positions</button>
     </div>
 </div>
 

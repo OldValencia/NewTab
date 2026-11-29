@@ -188,7 +188,10 @@ function scheduleTick() {
 
 export function initClocks() {
     renderClocks();
-    subscribe(settings => getActiveTheme(settings), renderClocks);
+    subscribe(settings => {
+        const { clocks, clocksLayout, showTime, showDate } = getActiveTheme(settings);
+        return [clocks, clocksLayout, showTime, showDate];
+    }, renderClocks);
 
     // Timers are throttled in background tabs, so refresh as soon as the tab is visible again.
     document.addEventListener("visibilitychange", () => {

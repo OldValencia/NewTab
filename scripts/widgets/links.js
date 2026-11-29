@@ -4,10 +4,12 @@ import { createElement, isValidHttpUrl } from "../core/utils.js";
 import { onBackgroundImageChange } from "../backgrounds/manager.js";
 import { createPhotoPreview, loadPhotoForSampling, samplePhotoPreview } from "../backgrounds/photo-preview.js";
 import { isImageMode } from "../backgrounds/registry.js";
+import { getImageFilters } from "../backgrounds/gallery.js";
 import { createFavicon } from "./favicon.js";
 
 const linksContainer = document.getElementById("links-container");
 const PHOTO_HOVER_SHIFT = 0.08;
+const MIN_LINK_COLUMN_WIDTH = 112;
 let photo = null;
 let photoLoad = 0;
 let appearanceFrame = 0;
@@ -29,7 +31,7 @@ function createLinkElement(link, settings) {
         cachedIcon: link.icon,
         useGoogleIcons: settings.links.useGoogleIcons
     });
-    anchor.append(icon, createElement("span", { text: link.label }));
+    anchor.append(icon, createElement("span", { text: link.label, attrs: { title: link.label } }));
     return anchor;
 }
 
@@ -50,11 +52,11 @@ function setLinkEdge(link, state, color, samples) {
 function updatePhotoAppearance() {
     appearanceFrame = 0;
     const settings = getSettings();
-    const { mode, imageFilters } = settings.background;
+    const { mode } = settings.background;
     if (!isImageMode(mode) || linksContainer.hidden || !linksContainer.childElementCount) return;
 
     const base = getActiveTheme(settings).linksColor;
-    const preview = createPhotoPreview(photo, imageFilters, window.innerWidth, window.innerHeight);
+    const preview = createPhotoPreview(photo, getImageFilters(settings), window.innerWidth, window.innerHeight);
     const labels = Array.from(linksContainer.children, link => ({
         link,
         samples: samplePhotoPreview(preview, link.lastElementChild.getBoundingClientRect())
@@ -98,18 +100,31 @@ export function renderLinks() {
 
     linksContainer.hidden = !links.visible;
     linksContainer.classList.toggle("photo-background", photoBackground);
-    linksContainer.style.gridTemplateColumns = `repeat(${links.columns}, 1fr)`;
     linksContainer.style.setProperty("--link-color", photoBackground ? linksColor : adjustColor(linksColor, -0.2));
     linksContainer.style.setProperty("--link-hover-color", photoBackground ? linksColor : adjustColor(linksColor, 0.3));
     linksContainer.replaceChildren(...getOpenableLinks(settings).map(link => createLinkElement(link, settings)));
+    resizeLinkGrid();
     schedulePhotoAppearance();
+}
+
+function resizeLinkGrid() {
+    const gap = parseFloat(getComputedStyle(linksContainer).columnGap);
+    const available = document.documentElement.clientWidth - 40;
+    const fitted = Math.max(1, Math.floor((available + gap) / (MIN_LINK_COLUMN_WIDTH + gap)));
+    const columns = Math.min(getSettings().links.columns, linksContainer.childElementCount || 1, fitted);
+    linksContainer.style.setProperty("--visible-link-columns", columns);
 }
 
 export function initLinks() {
     renderLinks();
     subscribe(settings => [settings.links, isImageMode(settings.background.mode), getActiveTheme(settings).linksColor], renderLinks);
-    subscribe(settings => settings.background.imageFilters, schedulePhotoAppearance);
+    subscribe(getImageFilters, schedulePhotoAppearance);
     onBackgroundImageChange(updateBackgroundImage);
-    window.addEventListener("resize", schedulePhotoAppearance);
+    window.addEventListener("resize", () => {
+        resizeLinkGrid();
+        schedulePhotoAppearance();
+    });
+    linksContainer.addEventListener("scroll", schedulePhotoAppearance, { passive: true });
+    document.addEventListener("widget-layout", schedulePhotoAppearance);
     new ResizeObserver(schedulePhotoAppearance).observe(linksContainer);
 }

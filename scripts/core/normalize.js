@@ -5,21 +5,25 @@
  */
 import { isHexColor, normalizeHexColor } from "./color.js";
 import { clamp, isPlainObject, isValidHttpUrl } from "./utils.js";
+import { normalizeSearchStyle, resolveSearchStyle, SEARCH_APPEARANCES } from "./search-style.js";
 import { DATE_FORMATS, TIME_FORMATS, normalizeTimeZone } from "./time-format.js";
 import {
     BACKGROUND_MODES,
     CLOCK_DATE_SIZE,
     CLOCK_LAYOUTS,
     CLOCK_STYLES,
+    DEFAULT_IMAGE_FILTERS,
     CLOCK_TIME_SIZE,
     MAX_CLOCK_LABEL_LENGTH,
     MAX_CLOCKS,
     MAX_LINKS,
     SCHEMA_VERSION,
+    SEARCH_PLACEMENTS,
     createDefaultSettings,
     getDefaultClock
 } from "./defaults.js";
 import { EFFECTS } from "../backgrounds/registry.js";
+import { getGalleryPhoto, isGalleryId } from "../backgrounds/gallery.js";
 import { SUPPORTED_LOCALE_CODES } from "./locales.js";
 
 export const IMAGE_FITS = ["cover", "contain", "repeat", "stretch", "center"];
@@ -111,6 +115,8 @@ function normalizeTheme(theme, rawTheme, mode) {
     const clocks = rawClocks.slice(0, MAX_CLOCKS).map(rawClock => normalizeClock(rawClock, mode));
     return {
         ...theme,
+        searchAppearance: oneOf(theme.searchAppearance, SEARCH_APPEARANCES, ""),
+        searchStyle: normalizeSearchStyle(rawTheme?.searchStyle),
         clocksLayout: oneOf(theme.clocksLayout, CLOCK_LAYOUTS, "row"),
         clocks: clocks.length > 0 ? clocks : [getDefaultClock(mode)]
     };
@@ -220,6 +226,35 @@ function normalizeWeatherCache(cache) {
     };
 }
 
+function normalizeImageFilters(input) {
+    const filters = coerce(DEFAULT_IMAGE_FILTERS, input);
+    filters.blur = clamp(filters.blur, 0, 40);
+    filters.brightness = clamp(filters.brightness, 20, 150);
+    filters.vignette = clamp(filters.vignette, 0, 100);
+    filters.fit = oneOf(filters.fit, IMAGE_FITS, "cover");
+    return filters;
+}
+
+function normalizeGallery(gallery) {
+    const items = new Map();
+    for (const item of gallery.items) {
+        if (!isGalleryId(item?.id) || items.has(item.id)) continue;
+        const photo = normalizePhoto(item.photo);
+        if (item.photo !== null && !photo) continue;
+        const title = typeof item.title === "string" ? item.title.trim().slice(0, 100) : "";
+        items.set(item.id, {
+            id: item.id,
+            title,
+            photo,
+            filters: normalizeImageFilters(item.filters),
+            searchAppearance: oneOf(item.searchAppearance, SEARCH_APPEARANCES, ""),
+            searchStyle: normalizeSearchStyle(item.searchStyle)
+        });
+    }
+    gallery.items = [...items.values()];
+    if (!items.has(gallery.selectedId)) gallery.selectedId = gallery.items[0]?.id ?? "";
+}
+
 export function normalizeSettings(raw) {
     const defaults = createDefaultSettings();
     const source = isPlainObject(raw) ? raw : {};
@@ -227,6 +262,14 @@ export function normalizeSettings(raw) {
 
     settings.schemaVersion = SCHEMA_VERSION;
     settings.locale = oneOf(settings.locale, SUPPORTED_LOCALE_CODES, defaults.locale);
+    settings.layout.searchPlacement = oneOf(settings.layout.searchPlacement, SEARCH_PLACEMENTS, "off");
+    settings.layout.searchAppearance = oneOf(settings.layout.searchAppearance, SEARCH_APPEARANCES, defaults.layout.searchAppearance);
+    settings.layout.searchStyle = normalizeSearchStyle(source.layout?.searchStyle);
+    for (const [key, position] of Object.entries(settings.layout.positions)) {
+        settings.layout.positions[key] = Number.isFinite(position?.x) && Number.isFinite(position?.y)
+            ? { x: clamp(position.x, 0, 1), y: clamp(position.y, 0, 1) }
+            : null;
+    }
 
     const background = settings.background;
     background.mode = oneOf(background.mode, BACKGROUND_MODES, "stars");
@@ -234,11 +277,9 @@ export function normalizeSettings(raw) {
         background.effects[effect.id] = normalizeEffectParams(effect, background.effects[effect.id]);
     }
 
-    const filters = background.imageFilters;
-    filters.blur = clamp(filters.blur, 0, 40);
-    filters.brightness = clamp(filters.brightness, 20, 150);
-    filters.vignette = clamp(filters.vignette, 0, 100);
-    filters.fit = oneOf(filters.fit, IMAGE_FITS, "cover");
+    background.imageFilters = normalizeImageFilters(background.imageFilters);
+    normalizeGallery(background.gallery);
+    if (background.mode === "gallery" && !background.gallery.selectedId) background.mode = "stars";
 
     const photo = background.onlinePhoto;
     photo.query = photo.query.trim();
@@ -250,6 +291,12 @@ export function normalizeSettings(raw) {
     const scheduleDefaults = defaults.background.schedule;
     schedule.dayMode = oneOf(schedule.dayMode, BACKGROUND_MODES, "");
     schedule.nightMode = oneOf(schedule.nightMode, BACKGROUND_MODES, "");
+    for (const [mode, photoId] of [["dayMode", "dayPhotoId"], ["nightMode", "nightPhotoId"]]) {
+        if (schedule[mode] !== "gallery" || !getGalleryPhoto(background, schedule[photoId])) {
+            if (schedule[mode] === "gallery") schedule[mode] = "stars";
+            schedule[photoId] = "";
+        }
+    }
     schedule.nightStart = TIME_OF_DAY.test(schedule.nightStart) ? schedule.nightStart : scheduleDefaults.nightStart;
     schedule.dayStart = TIME_OF_DAY.test(schedule.dayStart) ? schedule.dayStart : scheduleDefaults.dayStart;
 
@@ -280,6 +327,21 @@ export function normalizeSettings(raw) {
 /** Returns the clock/link styling of the active background. */
 export function getActiveTheme(settings) {
     return settings.themes[settings.background.mode];
+}
+
+export function getSearchAppearanceOwner(settings) {
+    const { background } = settings;
+    if (background.mode === "gallery") return getGalleryPhoto(background) ?? getActiveTheme(settings);
+    return getActiveTheme(settings);
+}
+
+export function getSearchAppearance(settings, owner = getSearchAppearanceOwner(settings)) {
+    return owner.searchAppearance || settings.layout.searchAppearance;
+}
+
+export function getSearchStyle(settings, owner = getSearchAppearanceOwner(settings)) {
+    const overrides = owner.searchAppearance ? owner.searchStyle : { ...settings.layout.searchStyle, ...owner.searchStyle };
+    return resolveSearchStyle(getSearchAppearance(settings, owner), overrides);
 }
 
 export function getSingleVisibleClock(settings) {
