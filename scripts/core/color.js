@@ -41,6 +41,19 @@ export function hexToRgba(hex, alpha = 1) {
     return `rgba(${r},${g},${b},${alpha})`;
 }
 
+const LINEAR_SRGB = Array.from({ length: 256 }, (_, channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+});
+
+export function relativeLuminance(red, green, blue) {
+    return 0.2126 * LINEAR_SRGB[red] + 0.7152 * LINEAR_SRGB[green] + 0.0722 * LINEAR_SRGB[blue];
+}
+
+export function colorLuminance(hex) {
+    return relativeLuminance(...hexToChannels(hex));
+}
+
 /** Lightens (positive amount) or darkens (negative amount) a color; amount is a fraction of 255. */
 export function adjustColor(hex, amount) {
     const delta = Math.round(255 * amount);

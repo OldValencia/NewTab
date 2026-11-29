@@ -31,11 +31,18 @@ let activePhotoQuery = null;
 let stopActiveEffect = null;
 let renderToken = 0;
 let photoTimerId = null;
+let imageUrl = null;
 const photoStatusListeners = new Set();
+const imageListeners = new Set();
 
 /** Lets the sidebar show "loading…" / errors for the online photo mode. */
 export function onPhotoStatusChange(listener) {
     photoStatusListeners.add(listener);
+}
+
+export function onBackgroundImageChange(listener) {
+    imageListeners.add(listener);
+    listener(imageUrl);
 }
 
 function setPhotoStatus(status) {
@@ -54,10 +61,14 @@ function resetLayer(opacity) {
     layer.removeAttribute("style");
     layer.style.background = "#000";
     layer.style.opacity = opacity;
+    setLayerImage(null);
 }
 
 function setLayerImage(url) {
     layer.style.backgroundImage = url ? `url(${JSON.stringify(url)})` : "";
+    if (url === imageUrl) return;
+    imageUrl = url;
+    for (const listener of imageListeners) listener(url);
 }
 
 function applyImageFilters() {
@@ -145,6 +156,7 @@ export async function showNextOnlinePhoto() {
         await updateSettings(settings => {
             Object.assign(settings.background.onlinePhoto, next, { lastChangedAt: Date.now() });
         });
+        if (token !== renderToken) return;
         setLayerImage(next.current.url);
         renderPhotoCredit(next.current);
         setPhotoStatus("idle");
@@ -193,6 +205,7 @@ async function showPhotoOfTheDay() {
         await updateSettings(settings => {
             settings.background.photoOfTheDay = { date: today, photo };
         });
+        if (token !== renderToken) return;
         showPhoto(photo);
         setPhotoStatus("idle");
         scheduleNextPhotoOfTheDay();
@@ -227,7 +240,9 @@ async function render() {
     if (effect) {
         stopActiveEffect = effect.start(layer, effects[mode]);
     } else if (mode === "customImage") {
-        setLayerImage(await loadCustomImage());
+        const url = await loadCustomImage();
+        if (token !== renderToken) return;
+        setLayerImage(url);
     }
 
     if (token !== renderToken) return;

@@ -30,6 +30,32 @@
     text-decoration: underline;
 }
 
+.links.photo-background {
+    contain: layout style;
+}
+
+.photo-background .link {
+    opacity: 1;
+}
+
+.photo-background .link:focus-visible {
+    color: var(--link-hover-color) !important;
+}
+
+.photo-background .link > span:last-child {
+    --outline: var(--link-outline, transparent);
+    --shadow: var(--link-shadow, transparent);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.8px var(--outline);
+    text-shadow: 0 0.5px 1px var(--shadow);
+    transition: -webkit-text-stroke-color 0.2s ease-in-out, text-shadow 0.2s ease-in-out;
+}
+
+.photo-background .link:is(:hover, :focus-visible) > span:last-child {
+    --outline: var(--link-hover-outline, transparent);
+    --shadow: var(--link-hover-shadow, transparent);
+}
+
 .favicon {
     width: 16px;
     height: 16px;
