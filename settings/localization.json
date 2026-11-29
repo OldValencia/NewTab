@@ -1124,14 +1124,14 @@
     "be": "Так",
     "uk": "Так"
   },
-  "modal_confirm_no_button_html_default": {
-    "en": "No",
-    "ru": "Нет",
-    "pl": "Nie",
-    "de": "Nein",
-    "es": "No",
-    "be": "Не",
-    "uk": "Ні"
+  "dialog_cancel_button": {
+    "en": "Cancel",
+    "ru": "Отмена",
+    "pl": "Anuluj",
+    "de": "Abbrechen",
+    "es": "Cancelar",
+    "be": "Скасаваць",
+    "uk": "Скасувати"
   },
   "sidebar_h2_title_settings_text": {
     "en": "Settings",
@@ -1276,6 +1276,24 @@
     "es": "Nombre",
     "be": "Назва",
     "uk": "Назва"
+  },
+  "links_removed_notice": {
+    "en": "Link removed",
+    "ru": "Ссылка удалена",
+    "pl": "Usunięto link",
+    "de": "Link entfernt",
+    "es": "Enlace eliminado",
+    "be": "Спасылка выдалена",
+    "uk": "Посилання видалено"
+  },
+  "undo_removal": {
+    "en": "Undo",
+    "ru": "Вернуть",
+    "pl": "Cofnij",
+    "de": "Rückgängig",
+    "es": "Deshacer",
+    "be": "Вярнуць",
+    "uk": "Повернути"
   },
   "links_section_delete_link_title": {
     "en": "Delete link",
@@ -1511,6 +1529,42 @@
     "be": "Доступ да месцазнаходжання забаронены",
     "uk": "Доступ до місцезнаходження заборонено"
   },
+  "weather_geolocation_pending": {
+    "en": "Finding your location…",
+    "ru": "Определяем местоположение…",
+    "pl": "Ustalamy Twoją lokalizację…",
+    "de": "Standort wird ermittelt…",
+    "es": "Buscando tu ubicación…",
+    "be": "Вызначаем месцазнаходжанне…",
+    "uk": "Визначаємо місцезнаходження…"
+  },
+  "weather_geolocation_unavailable": {
+    "en": "Could not find your location. Try entering a city.",
+    "ru": "Не удалось определить местоположение. Попробуйте ввести город.",
+    "pl": "Nie udało się ustalić lokalizacji. Spróbuj wpisać miasto.",
+    "de": "Der Standort konnte nicht ermittelt werden. Gib eine Stadt ein.",
+    "es": "No se pudo determinar tu ubicación. Prueba a introducir una ciudad.",
+    "be": "Не ўдалося вызначыць месцазнаходжанне. Паспрабуйце ўвесці горад.",
+    "uk": "Не вдалося визначити місцезнаходження. Спробуйте ввести місто."
+  },
+  "weather_geolocation_timeout": {
+    "en": "Finding your location took too long. Try again or enter a city.",
+    "ru": "Поиск местоположения занял слишком много времени. Повторите попытку или введите город.",
+    "pl": "Ustalanie lokalizacji trwało zbyt długo. Spróbuj ponownie lub wpisz miasto.",
+    "de": "Die Standortbestimmung dauerte zu lange. Versuche es erneut oder gib eine Stadt ein.",
+    "es": "La búsqueda de tu ubicación tardó demasiado. Vuelve a intentarlo o introduce una ciudad.",
+    "be": "Пошук месцазнаходжання заняў зашмат часу. Паўтарыце спробу або ўвядзіце горад.",
+    "uk": "Визначення місцезнаходження тривало надто довго. Спробуйте ще раз або введіть місто."
+  },
+  "weather_use_12_hour": {
+    "en": "Use 12-hour time",
+    "ru": "Использовать 12-часовой формат",
+    "pl": "Używaj formatu 12-godzinnego",
+    "de": "12-Stunden-Format verwenden",
+    "es": "Usar el formato de 12 horas",
+    "be": "Выкарыстоўваць 12-гадзінны фармат",
+    "uk": "Використовувати 12-годинний формат"
+  },
   "weather_units_label": {
     "en": "Units:",
     "ru": "Единицы:",
@@ -1600,6 +1654,24 @@
     "es": "Hoy",
     "be": "Сёння",
     "uk": "Сьогодні"
+  },
+  "weather_updated_just_now": {
+    "en": "Just updated",
+    "ru": "Обновлено только что",
+    "pl": "Zaktualizowano przed chwilą",
+    "de": "Gerade aktualisiert",
+    "es": "Recién actualizado",
+    "be": "Абноўлена толькі што",
+    "uk": "Оновлено щойно"
+  },
+  "weather_updated_ago": {
+    "en": "Updated {age}",
+    "ru": "Обновлено {age}",
+    "pl": "Zaktualizowano {age}",
+    "de": "Aktualisiert {age}",
+    "es": "Actualizado {age}",
+    "be": "Абноўлена {age}",
+    "uk": "Оновлено {age}"
   },
   "weather_now": {
     "en": "Now",
@@ -1843,6 +1915,33 @@
     "es": "Eliminar",
     "be": "Выдаліць",
     "uk": "Видалити"
+  },
+  "bookmark_removed_notice": {
+    "en": "Bookmark deleted",
+    "ru": "Закладка удалена",
+    "pl": "Usunięto zakładkę",
+    "de": "Lesezeichen gelöscht",
+    "es": "Marcador eliminado",
+    "be": "Закладка выдалена",
+    "uk": "Закладку видалено"
+  },
+  "bookmark_delete_failed": {
+    "en": "Could not delete the bookmark.",
+    "ru": "Не удалось удалить закладку.",
+    "pl": "Nie udało się usunąć zakładki.",
+    "de": "Das Lesezeichen konnte nicht gelöscht werden.",
+    "es": "No se pudo eliminar el marcador.",
+    "be": "Не ўдалося выдаліць закладку.",
+    "uk": "Не вдалося видалити закладку."
+  },
+  "bookmark_restore_failed": {
+    "en": "Could not restore the bookmark to its original folder.",
+    "ru": "Не удалось вернуть закладку в исходную папку.",
+    "pl": "Nie udało się przywrócić zakładki do jej poprzedniego folderu.",
+    "de": "Das Lesezeichen konnte nicht im ursprünglichen Ordner wiederhergestellt werden.",
+    "es": "No se pudo restaurar el marcador en su carpeta original.",
+    "be": "Не ўдалося вярнуць закладку ў зыходную папку.",
+    "uk": "Не вдалося повернути закладку до початкової папки."
   },
   "bookmark_button_save_title": {
     "en": "Save",

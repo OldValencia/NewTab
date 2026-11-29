@@ -5,6 +5,12 @@
  * Weather is always fetched and cached in °C and km/h, so switching units never needs a new request.
  */
 
+import { getSingleVisibleClock } from "../core/normalize.js";
+
+export function getWeatherTimeFormat(settings) {
+    return getSingleVisibleClock(settings)?.timeFormat ?? (settings.weather.use12Hour ? "12" : "24");
+}
+
 /**
  * sky:           "clear" | "partly" | "cloudy" | "fog" — the background behind precipitation
  * precipitation: { type: "rain" | "snow" | "sleet" | "hail", intensity } — intensity 1 = moderate
@@ -113,6 +119,28 @@ export function localDateAt(utcOffsetSeconds, now = Date.now()) {
 export function upcomingHours(hourly, utcOffsetSeconds, count, now = Date.now()) {
     const currentHour = new Date(now + utcOffsetSeconds * 1000).toISOString().slice(0, 13);
     return hourly.filter(hour => hour.time.slice(0, 13) >= currentHour).slice(0, count);
+}
+
+/** Groups the API's wall-clock hours by date at the forecast location. */
+export function groupHoursByDate(hours) {
+    const days = new Map();
+    for (const hour of hours) {
+        const date = hour.time.slice(0, 10);
+        if (!days.has(date)) days.set(date, []);
+        days.get(date).push(hour);
+    }
+    return days;
+}
+
+/** Returns a localized age, or null for a forecast updated less than a minute ago. */
+export function formatForecastAge(fetchedAt, locale, now = Date.now()) {
+    const minutes = Math.floor((now - fetchedAt) / 60000);
+    if (minutes < 1) return null;
+
+    const formatter = new Intl.RelativeTimeFormat(locale);
+    if (minutes < 60) return formatter.format(-minutes, "minute");
+    if (minutes < 1440) return formatter.format(-Math.floor(minutes / 60), "hour");
+    return formatter.format(-Math.floor(minutes / 1440), "day");
 }
 
 /** Forecast days from today on (a stale cache may still start with yesterday). */

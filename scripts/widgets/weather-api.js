@@ -3,7 +3,7 @@
  * Data is licensed CC BY 4.0, attribution is shown in the weather settings section.
  *
  * Open-Meteo can't turn coordinates into a place name, so the "My location" button asks
- * OpenStreetMap's Nominatim once per click (its usage policy allows that; no bulk requests).
+ * OpenStreetMap's Nominatim for a name in the selected language.
  * Data © OpenStreetMap contributors (ODbL), attribution is next to Open-Meteo's.
  */
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
@@ -29,10 +29,13 @@ async function fetchJson(url) {
 const finiteOrNull = value => (Number.isFinite(value) ? value : null);
 
 /** @returns {Promise<{ name, country, latitude, longitude }>} */
-export async function findCity(name, language) {
-    const params = new URLSearchParams({ name, count: "1", language, format: "json" });
+export async function findCity(name, language, savedLocation = null) {
+    const params = new URLSearchParams({ name, count: savedLocation ? "10" : "1", language, format: "json" });
     const data = await fetchJson(`${GEOCODING_URL}?${params}`);
-    const place = data.results?.[0];
+    // When translating an existing city, other results can share its name.
+    const place = savedLocation
+        ? data.results?.find(result => result.latitude === savedLocation.latitude && result.longitude === savedLocation.longitude)
+        : data.results?.[0];
     if (!place) throw new CityNotFoundError(name);
 
     return {

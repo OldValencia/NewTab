@@ -145,7 +145,7 @@ test("weather coordinates from the geolocation button are kept", () => {
     const legacy = withLegacy(FRESH, s => { s.weatherWidget.weatherCity = "52.23,21.01"; });
     const { weather } = migrateLegacySettings(legacy).settings;
     assert.equal(weather.city, "");
-    assert.deepEqual(weather.location, { latitude: 52.23, longitude: 21.01, name: "", country: "" });
+    assert.deepEqual(weather.location, { latitude: 52.23, longitude: 21.01, name: "", country: "", nameLocale: "" });
 });
 
 test("icons cached by 1.0.2 are kept only when they belong to the current URL", () => {

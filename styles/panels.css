@@ -283,7 +283,8 @@
 
 /* Buttons: neutral, "add" (dashed) and "reset" (red text) */
 .sidebar-wide-button,
-.add-button {
+.add-button,
+.panel-action {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -308,7 +309,8 @@
     height: 16px;
 }
 
-.sidebar-wide-button:hover {
+.sidebar-wide-button:hover,
+.panel-action:hover {
     background: var(--panel-surface-hover);
 }
 
@@ -334,9 +336,95 @@
     background: rgba(255, 110, 110, 0.1);
 }
 
-.glass-panel button:focus-visible {
+.glass-panel button:focus-visible,
+.panel-action:focus-visible {
     outline: 2px solid var(--panel-accent);
     outline-offset: 1px;
+}
+
+.panel-action {
+    width: auto;
+}
+
+.panel-action-danger {
+    color: var(--panel-danger);
+    border-color: rgba(255, 143, 143, 0.24);
+    background: rgba(255, 143, 143, 0.1);
+}
+
+.panel-action-danger:hover {
+    background: rgba(255, 143, 143, 0.18);
+}
+
+.panel-dialog,
+.undo-notice {
+    box-sizing: border-box;
+    color: var(--panel-text);
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-control-border);
+    backdrop-filter: blur(28px) saturate(150%);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.panel-dialog {
+    width: min(360px, calc(100% - 32px));
+    padding: 20px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.panel-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.panel-dialog h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.panel-dialog p {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.panel-dialog h2:not([hidden]) + p {
+    color: var(--panel-text-soft);
+}
+
+.panel-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.undo-notice {
+    position: fixed;
+    z-index: 1001;
+    inset-inline: 12px;
+    bottom: 16px;
+    margin-inline: auto;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 7px 8px 7px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+}
+
+.undo-notice .panel-action {
+    color: var(--panel-accent);
+}
+
+.undo-notice .panel-action[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: progress;
 }
 
 /* Small uppercase group titles */

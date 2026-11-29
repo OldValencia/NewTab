@@ -12,8 +12,8 @@ change must keep settings saved by older versions working (see "Compatibility ru
 - Vanilla JavaScript **ES modules** (`<script type="module" src="scripts/app.js">`), HTML, CSS.
   No framework, no bundler, no npm dependencies.
 - Browser APIs: the `browser.*` namespace (Promise-based), not `chrome.*`.
-- Permissions: only `storage` and `bookmarks`. Network calls go to Open-Meteo, OpenStreetMap Nominatim (name of the
-  geolocated place, once per click), Picsum, Openverse, Wikimedia (picture of the day),
+- Permissions: only `storage` and `bookmarks`. Network calls go to Open-Meteo, OpenStreetMap Nominatim (localized name
+  of the geolocated place), Picsum, Openverse, Wikimedia (picture of the day),
   the linked sites' `/favicon.ico` and (opt-in) Google's favicon service — all allow CORS, so no host permissions.
 
 ## Project layout
