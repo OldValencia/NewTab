@@ -29,7 +29,10 @@ import { initVersionInfo } from "./sidebar/version-info.js";
 
 async function start() {
     await initSettings();
-    await initI18n(getSettings().locale);
+    initBackgroundSchedule();
+    const translationsReady = initI18n(getSettings().locale);
+    const earlyPhoto = getSettings().background.mode === "photoOfTheDay" ? initBackground(translationsReady) : null;
+    await translationsReady;
     applyTranslations();
     applyIcons();
     const applyMotionPreference = settings => document.body.classList.toggle("reduce-motion", settings.reduceMotion);
@@ -40,8 +43,7 @@ async function start() {
     initLinks();
     initWeather();
     initQuickSearch();
-    initBackgroundSchedule(); // may switch the mode, so it runs before the first background render
-    const backgroundReady = initBackground();
+    const backgroundReady = earlyPhoto ?? initBackground();
     const bookmarksReady = initBookmarks();
 
     initSidebar();

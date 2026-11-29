@@ -1,5 +1,6 @@
 /* One card: the summary is always visible, the panel (details, forecast, city) opens on hover. */
 #weather-widget {
+    --weather-forecast-width: 360px;
     position: fixed;
     bottom: 20px;
     right: 20px;
@@ -17,7 +18,7 @@
     transition: right 0.3s ease;
 }
 
-body.settings-open #weather-widget {
+body.settings-open #weather-widget:not(.custom-widget-position) {
     right: calc(var(--panel-width) + 20px);
 }
 
@@ -86,7 +87,7 @@ body.settings-open #weather-widget {
     flex-direction: column;
     gap: 12px;
     box-sizing: border-box;
-    width: 360px;
+    width: var(--weather-forecast-width);
     padding: 0 14px 14px;
 }
 

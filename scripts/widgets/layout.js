@@ -18,6 +18,9 @@ const widgets = [
     { id: "search", element: document.getElementById("quick-search"), label: "search_title" }
 ];
 const weatherSummary = document.getElementById("weather-summary");
+const weatherPanel = document.getElementById("weather-panel");
+const bookmarksSidebar = document.getElementById("bookmark-sidebar");
+const settingsSidebar = document.getElementById("sidebar");
 const EDGE_GAP = 16;
 const SNAP_DISTANCE = 8;
 const DEFAULT_SNAP_DISTANCE = 18;
@@ -62,6 +65,25 @@ function relativePosition(value, { start, travel }, snap) {
     return clamp((value - start) / travel, 0, 1);
 }
 
+function fitWeatherBetweenPanels(element, x, summaryWidth, opensLeft) {
+    const leftInset = bookmarksSidebar.classList.contains("open") ? bookmarksSidebar.offsetWidth : 0;
+    const rightInset = settingsSidebar.classList.contains("open") ? settingsSidebar.offsetWidth : 0;
+    const leftEdge = leftInset + EDGE_GAP;
+    const rightEdge = window.innerWidth - rightInset - EDGE_GAP;
+    const room = Math.max(0, rightEdge - leftEdge);
+    const forecastWidth = weatherPanel.getClientRects().length
+        ? parseFloat(getComputedStyle(weatherPanel).getPropertyValue("--weather-forecast-width"))
+        : 0;
+    const cardWidth = Math.min(room, Math.max(summaryWidth, forecastWidth) + 2);
+    const anchor = opensLeft
+        ? clamp(x + summaryWidth / 2, leftEdge + cardWidth, rightEdge)
+        : clamp(x - summaryWidth / 2, leftEdge, rightEdge - cardWidth);
+
+    element.classList.toggle("weather-hidden-by-panels", room === 0);
+    element.style.setProperty("--widget-horizontal-room", `${room}px`);
+    element.style.setProperty(opensLeft ? "--widget-right" : "--widget-left", `${opensLeft ? window.innerWidth - anchor : anchor}px`);
+}
+
 function placeWidget(widget, position) {
     const { element } = widget;
     element.classList.toggle("custom-widget-position", Boolean(position));
@@ -71,8 +93,6 @@ function placeWidget(widget, position) {
     const y = vertical.start + vertical.travel * position.y;
     element.style.setProperty("--widget-x", `${x}px`);
     element.style.setProperty("--widget-y", `${y}px`);
-    element.style.setProperty("--widget-left", `${x - size.width / 2}px`);
-    element.style.setProperty("--widget-right", `${window.innerWidth - x - size.width / 2}px`);
     element.style.setProperty("--widget-top", `${y - size.height / 2}px`);
     element.style.setProperty("--widget-bottom", `${window.innerHeight - y - size.height / 2}px`);
     const opensUp = y > window.innerHeight / 2;
@@ -80,7 +100,11 @@ function placeWidget(widget, position) {
     element.classList.toggle("widget-opens-up", opensUp);
     element.classList.toggle("widget-opens-left", opensLeft);
     element.style.setProperty("--widget-vertical-room", `${Math.max(0, (opensUp ? y : window.innerHeight - y) + size.height / 2 - EDGE_GAP)}px`);
-    element.style.setProperty("--widget-horizontal-room", `${Math.max(0, (opensLeft ? x : window.innerWidth - x) + size.width / 2 - EDGE_GAP)}px`);
+    if (widget.id === "weather") {
+        fitWeatherBetweenPanels(element, x, size.width, opensLeft);
+    } else {
+        element.style.setProperty("--widget-horizontal-room", `${Math.max(0, (opensLeft ? x : window.innerWidth - x) + size.width / 2 - EDGE_GAP)}px`);
+    }
 }
 
 function positionHandle(widget) {
@@ -235,5 +259,10 @@ export function initLayout() {
     window.addEventListener("resize", scheduleLayout);
     const observer = new ResizeObserver(scheduleLayout);
     for (const { id, element } of widgets) observer.observe(id === "weather" ? weatherSummary : element);
+    observer.observe(weatherPanel);
+    const sidebarObserver = new MutationObserver(scheduleLayout);
+    for (const sidebar of [bookmarksSidebar, settingsSidebar]) {
+        sidebarObserver.observe(sidebar, { attributes: true, attributeFilter: ["class"] });
+    }
     renderLayout();
 }

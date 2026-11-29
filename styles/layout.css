@@ -216,6 +216,7 @@
 #weather-widget.custom-widget-position {
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
     top: var(--widget-top);
     left: var(--widget-left);
     bottom: auto;
@@ -223,7 +224,11 @@
     max-height: var(--widget-vertical-room);
     max-width: var(--widget-horizontal-room);
     overflow: auto;
-    transition: none;
+    transition: left 0.25s ease, right 0.25s ease;
+}
+
+#weather-widget.custom-widget-position.weather-hidden-by-panels {
+    visibility: hidden;
 }
 
 #weather-widget.custom-widget-position .weather-summary {

@@ -11,6 +11,7 @@ import { getEffect, isImageMode } from "./registry.js";
 import { canLoadImage, isPhotoChangeDue, msUntilNextPhoto } from "./online-photo.js";
 import { nextOnlinePhoto, onOnlinePhotoChange, readOnlinePhotoState } from "./online-photo-state.js";
 import { fetchPhotoOfTheDay, localDateKey, msUntilNextDay } from "./photo-of-the-day.js";
+import { cacheDailyPhoto, readDailyPhoto } from "./photo-of-the-day-cache.js";
 import { getGalleryPhoto, getImageFilters } from "./gallery.js";
 
 const layer = document.getElementById("background-layer");
@@ -33,6 +34,9 @@ let renderToken = 0;
 let photoTimerId = null;
 let imageUrl = null;
 let imagePhoto = null;
+let dailyObjectUrl = null;
+let photoStatus = "idle";
+let creditReady = true;
 let onlineState = null;
 const photoStatusListeners = new Set();
 const imageListeners = new Set();
@@ -40,6 +44,7 @@ const imageListeners = new Set();
 /** Lets the sidebar show "loading…" / errors for the online photo mode. */
 export function onPhotoStatusChange(listener) {
     photoStatusListeners.add(listener);
+    listener(photoStatus);
 }
 
 export function onBackgroundImageChange(listener) {
@@ -48,10 +53,11 @@ export function onBackgroundImageChange(listener) {
 }
 
 export function getDisplayedImage() {
-    return { mode: activeMode, url: imageUrl, photo: imagePhoto };
+    return { mode: activeMode, url: imagePhoto?.url ?? imageUrl, photo: imagePhoto };
 }
 
 function setPhotoStatus(status) {
+    photoStatus = status;
     for (const listener of photoStatusListeners) listener(status);
 }
 
@@ -73,6 +79,10 @@ function resetLayer(opacity) {
 
 function setLayerImage(url, photo = null) {
     layer.style.backgroundImage = url ? `url(${JSON.stringify(url)})` : "";
+    if (dailyObjectUrl && dailyObjectUrl !== url) {
+        URL.revokeObjectURL(dailyObjectUrl);
+        dailyObjectUrl = null;
+    }
     if (url === imageUrl && photo === imagePhoto) return;
     imageUrl = url;
     imagePhoto = photo;
@@ -104,7 +114,7 @@ function applyImageFilters() {
 
 function renderPhotoCredit(photo) {
     photoCredit.replaceChildren();
-    const showCredit = photo?.author || photo?.license;
+    const showCredit = creditReady && (photo?.author || photo?.license);
     photoCredit.hidden = !showCredit;
     if (!showCredit) return;
 
@@ -176,8 +186,10 @@ export async function showNextOnlinePhoto(manual = true) {
     }
 }
 
-function showPhoto(photo) {
-    setLayerImage(photo.url, photo);
+function showPhoto(photo, cachedImage = null) {
+    const url = cachedImage ? URL.createObjectURL(cachedImage) : photo.url;
+    setLayerImage(url, photo);
+    if (cachedImage) dailyObjectUrl = url;
     renderPhotoCredit(photo);
 }
 
@@ -192,9 +204,12 @@ async function showPhotoOfTheDay() {
     const today = localDateKey();
     const saved = getSettings().background.photoOfTheDay;
 
-    if (saved.photo) showPhoto(saved.photo);
-    if (saved.date === today && await canLoadImage(saved.photo.url)) {
+    const cached = saved.photo ? await readDailyPhoto(saved.photo.url) : null;
+    if (token !== renderToken) return;
+    if (saved.photo && imagePhoto?.url !== saved.photo.url) showPhoto(saved.photo, cached);
+    if (saved.date === today && (cached || await canLoadImage(saved.photo.url))) {
         if (token === renderToken) scheduleNextPhotoOfTheDay();
+        if (!cached) void cacheDailyPhoto(saved.photo.url).catch(() => {});
         return;
     }
     if (token !== renderToken) return;
@@ -202,14 +217,15 @@ async function showPhotoOfTheDay() {
     setPhotoStatus("loading");
     try {
         const photo = await fetchPhotoOfTheDay(today);
-        if (!await canLoadImage(photo.url)) throw new Error(`Picture of the day did not load: ${photo.url}`);
+        const image = await cacheDailyPhoto(photo.url);
+        if (!image && !await canLoadImage(photo.url)) throw new Error(`Picture of the day did not load: ${photo.url}`);
         if (token !== renderToken) return;
+        showPhoto(photo, image);
 
         await updateSettings(settings => {
             settings.background.photoOfTheDay = { date: today, photo };
         });
         if (token !== renderToken) return;
-        showPhoto(photo);
         setPhotoStatus("idle");
         scheduleNextPhotoOfTheDay();
     } catch (error) {
@@ -274,7 +290,14 @@ function selectRenderInputs(settings) {
     return { mode };
 }
 
-export async function initBackground() {
+export async function initBackground(translationsReady) {
+    if (translationsReady) {
+        creditReady = false;
+        translationsReady.then(() => {
+            creditReady = true;
+            renderPhotoCredit(imagePhoto);
+        });
+    }
     // Subscribe first: the first render can wait for the network (online photo),
     // and changes made in the sidebar meanwhile must not be missed.
     subscribe(selectRenderInputs, () => render());
